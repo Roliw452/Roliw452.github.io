@@ -1,1 +1,8 @@
-[]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.roliw452.twa",
+        "sha256_cert_fingerprints": ["F5:4F:B0:85:57:8E:21:54:AF:92:49:C9:CB:6C:F8:03:B7:7A:71:60:12:55:1C:3C:11:1A:1F:B8:5F:9A:85:1E"]
+      }
+    }]
