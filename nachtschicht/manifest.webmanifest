@@ -1,0 +1,19 @@
+{
+  "name": "Nachtschicht – Die letzte Station",
+  "short_name": "Nachtschicht",
+  "description": "Horror-Survival in einer verlassenen U-Bahn-Station: Überlebe deine erste Nachtschicht und finde heraus, was mit Zug 117 geschah.",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#050608",
+  "theme_color": "#050608",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
