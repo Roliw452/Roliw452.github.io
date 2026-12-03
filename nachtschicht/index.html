@@ -42,7 +42,8 @@ button:focus-visible{outline:2px solid var(--sodium);outline-offset:2px}
 #joy{position:fixed;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1px solid rgba(255,255,255,.25);pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.22)}
 #hint{position:absolute;left:50%;top:22%;transform:translateX(-50%);font:300 15px var(--f-ui);letter-spacing:2px;color:var(--fg);text-shadow:0 1px 4px #000;text-align:center;white-space:nowrap;transition:opacity .4s}
-#sub{position:absolute;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(640px,70vw);text-align:center;font:400 16px/1.4 var(--f-ui);text-shadow:0 1px 4px #000,0 0 12px #000;transition:opacity .3s}
+#sub{position:absolute;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(620px,62vw);text-align:left;font:400 16px/1.45 var(--f-ui);background:rgba(5,6,8,.78);border:1px solid var(--line);border-left:3px solid var(--sodium);padding:9px 14px;border-radius:2px;transition:opacity .3s}
+#sub:empty{display:none}#sub.radio{font-family:var(--f-type);font-size:15px}
 #sub b{color:var(--sodium);font-weight:500;letter-spacing:2px;font-size:12px;display:block}
 #dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,255,255,.5)}
 #toast{position:absolute;left:50%;top:36%;transform:translateX(-50%);font:500 18px var(--f-ui);letter-spacing:3px;text-transform:uppercase;color:var(--sodium);text-shadow:0 1px 6px #000;opacity:0;transition:opacity .4s;white-space:nowrap}
@@ -50,7 +51,8 @@ button:focus-visible{outline:2px solid var(--sodium);outline-offset:2px}
 #slits{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,#000 0 7vh,transparent 7vh 9vh);-webkit-mask:linear-gradient(90deg,#000 0 30%,transparent 38% 62%,#000 70%);mask:linear-gradient(90deg,#000 0 30%,transparent 38% 62%,#000 70%)}
 #slits::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 25%,#000 70%)}
 /* Overlays */
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(3,4,6,.86);padding-block:calc(14px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(3,4,6,.86);padding-block:calc(14px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center;justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
+.ov>:first-child{margin-top:auto!important}.ov>:last-child{margin-bottom:auto!important}
 .paper{background:#d9d2c0;color:#2a241c;font:15px/1.55 var(--f-type);padding:22px 26px;max-width:560px;width:100%;max-height:70vh;overflow:auto;touch-action:pan-y;text-align:left;box-shadow:0 10px 40px #000;transform:rotate(-.6deg)}
 .paper h3{margin:0 0 10px;font:18px var(--f-type);letter-spacing:1px}.paper p{margin:0 0 8px;white-space:pre-line}
 .ticket{background:#efe3c2;border:2px dashed #8a6a2e}
@@ -65,10 +67,13 @@ button:focus-visible{outline:2px solid var(--sodium);outline-offset:2px}
 #cctvBtns{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;pointer-events:auto}
 #noSig{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(180deg,#151515 0 2px,#0a0a0a 2px 4px);font:700 34px var(--f-ui);letter-spacing:8px;color:#ccc}
 #cctvTop,#cctvBtns{z-index:2}
-#menu{background:radial-gradient(ellipse at 30% 40%,rgba(5,6,8,.2),rgba(5,6,8,.9) 75%);align-items:flex-start;padding-left:max(7vw,env(safe-area-inset-left,0px))}
-.title{margin:0;font:700 clamp(40px,9vw,92px)/.9 var(--f-ui);letter-spacing:.14em;color:var(--fg);text-shadow:0 0 30px rgba(232,162,58,.25);animation:flick 6s infinite}
-.title small{display:block;font:300 clamp(14px,2.6vw,22px) var(--f-ui);letter-spacing:.5em;color:var(--sodium);margin-top:12px}
-@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.35}94%{opacity:1}96%{opacity:.6}97%{opacity:1}}
+#menu{background:radial-gradient(ellipse at 30% 40%,rgba(5,6,8,.35),rgba(5,6,8,.92) 75%);padding-left:max(6vw,env(safe-area-inset-left,0px));padding-right:max(6vw,env(safe-area-inset-right,0px))}
+.mwrap{display:flex;align-items:center;justify-content:space-between;gap:5vw;width:100%;max-width:1100px;flex-wrap:wrap}
+.mleft{display:flex;flex-direction:column;gap:14px;text-align:left;min-width:0;flex:1 1 300px}
+.col.mcol{flex:0 0 auto;align-items:stretch}.mcol .btn{min-width:200px}
+.title{margin:0;font:700 clamp(30px,min(6.2vw,14vh),96px)/.95 var(--f-ui);letter-spacing:.08em;white-space:nowrap;color:var(--fg);text-shadow:0 2px 0 #000,0 0 26px rgba(232,162,58,.3);animation:flick 7s infinite}
+.title small{display:block;font:400 clamp(13px,min(2.4vw,5vh),22px) var(--f-ui);letter-spacing:.42em;color:var(--sodium);margin-top:10px}
+@keyframes flick{0%,94%,100%{opacity:1}95%{opacity:.55}96%{opacity:1}98%{opacity:.8}99%{opacity:1}}
 .mnote{color:var(--muted);font:300 13px var(--f-ui);letter-spacing:1px;max-width:52ch;text-align:left;margin:0}
 .col{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 #over h2,#end h2,#pause h2{margin:0;font:700 clamp(30px,6vw,54px) var(--f-ui);letter-spacing:.2em}
@@ -91,6 +96,9 @@ button:focus-visible{outline:2px solid var(--sodium);outline-offset:2px}
 #tipB{pointer-events:auto;position:absolute;right:calc(64px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));width:40px;height:40px;border:1px solid rgba(232,162,58,.6);background:var(--glass);border-radius:2px;font:500 16px var(--f-ui);color:var(--sodium)}
 .setRow{display:flex;gap:14px;align-items:center;font:400 15px var(--f-ui);letter-spacing:1px}.setRow input{width:200px;accent-color:#e8a23a}
 @media (prefers-reduced-motion:reduce){.title{animation:none}}
+@media (max-height:520px){.btn{padding:8px 18px;font-size:15px;min-width:180px}.mcol .btn{min-width:180px}.col{gap:8px}.ov{gap:12px}
+ #pause .col,#over .col{flex-direction:row;flex-wrap:wrap;justify-content:center;max-width:620px}
+ #endTxt{font-size:13px;line-height:1.4}#end h2,#over h2,#pause h2{font-size:30px}#end,#over,#pause,#story{gap:8px}.sCard{gap:6px;max-height:70vh}.sCard h2{font-size:24px}.sCard p{font-size:13.5px;line-height:1.45}.dbtn{padding:10px 12px;width:190px}.paper{max-height:62vh}.mnote{font-size:12px}}
 </style>
 
 </head>
@@ -107,10 +115,9 @@ button:focus-visible{outline:2px solid var(--sodium);outline-offset:2px}
 <div id="cctv" hidden><div id="cctvTop"><span class="rec">● REC</span> <span id="camName"></span> · <span id="camTime"></span></div><div id="noSig" hidden>KEIN SIGNAL</div><div id="cctvBtns"><button class="btn" id="camNext" type="button" style="min-width:0">Nächste Kamera</button><button class="btn ghost" id="camExit" type="button" style="min-width:0">Zurück</button></div></div>
 
 <section class="ov" id="menu">
-  <h1 class="title">NACHTSCHICHT<small>Die letzte Station</small></h1>
-  <p class="mnote">U-Bahnhof Lindenhof. Stillgelegt seit Freitag, dem 13. November 1987. Heute Nacht trittst du deine erste Schicht als Nachtwächter an.</p>
-  <div class="col"><button class="btn" id="mNew" type="button">Neues Spiel</button><button class="btn" id="mCont" type="button" hidden>Fortsetzen</button><button class="btn ghost" id="mStory" type="button">Vorgeschichte</button><button class="btn ghost" id="mHelp" type="button">Steuerung</button><button class="btn ghost" id="mSet" type="button">Einstellungen</button></div>
-  <p class="mnote" id="mEnds"></p>
+  <div class="mwrap"><div class="mleft"><h1 class="title">NACHTSCHICHT<small>Die letzte Station</small></h1>
+  <p class="mnote">U-Bahnhof Lindenhof. Stillgelegt seit Freitag, dem 13. November 1987. Heute Nacht trittst du deine erste Schicht als Nachtwächter an.</p><p class="mnote" id="mEnds"></p></div>
+  <div class="col mcol"><button class="btn" id="mNew" type="button">Neues Spiel</button><button class="btn" id="mCont" type="button" hidden>Fortsetzen</button><button class="btn ghost" id="mStory" type="button">Vorgeschichte</button><button class="btn ghost" id="mHelp" type="button">Steuerung</button><button class="btn ghost" id="mSet" type="button">Einstellungen</button></div></div>
 </section>
 <section class="ov" id="help" hidden><div class="paper"><h3>Steuerung</h3><p>Linke Bildschirmhälfte: Finger halten und ziehen, um zu gehen.
 Rechte Bildschirmhälfte: wischen, um dich umzusehen.
@@ -406,10 +413,7 @@ const SFX={
   drip:(x,z)=>tone(1500+rr()*600,.12,'sine',.05,600,0,x,z,true),locker:()=>{noise(.3,1200,.35,'bandpass',500,undefined,undefined,true,2);tone(140,.2,'square',.04,90)},
   catchS:()=>{noise(1.4,2000,.8,'bandpass',200,undefined,undefined,true,1);[49,52,73].forEach(f=>tone(f,1.6,'sawtooth',.25,f*.6))}};
 const sfx=(n,...a)=>{if(AC)try{SFX[n](...a)}catch(e){}};
-let voiceDE=null;function pickVoice(){try{const v=speechSynthesis.getVoices();voiceDE=v.find(x=>/^de/i.test(x.lang)&&/Markus|Hans|Stefan|Yannick|Conrad|Killian|male/i.test(x.name))||v.find(x=>/^de/i.test(x.lang))||null}catch(e){}}
-try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
-function speak(t,pitch){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(voiceDE)u.voice=voiceDE;u.rate=.92;u.pitch=pitch||.75;speechSynthesis.speak(u)}catch(e){}}
-function hush(){try{speechSynthesis.cancel()}catch(e){}}
+function hush(){}
 
 /* ================= SPIELER ================= */
 const PL={vx:0,vz:0,idleT:0,x:0,z:0,yaw:0,pitch:0,light:true,bat:100,sta:1,run:false,hidden:null,bob:0,stepT:0,dead:false,shake:0};
@@ -478,7 +482,7 @@ const TICK={a:{t:'Fahrkarte · Linie U4',b:'Marie Lenz · Kind · 7 Jahre\nEinze
   c:{t:'Dienstfahrkarte',b:'Albrecht Weiß · Schaffner\nDienstfahrt · ohne Rückfahrt\n\nDie Karte ist warm, als hätte sie jemand gerade noch in der Hand gehalten.'}};
 function showNote(n,ticket){audio();sfx('paper');const p=$('noteP');p.className='paper'+(ticket?' ticket':'');p.innerHTML='';const h=document.createElement('h3');h.textContent=n.t;const b=document.createElement('p');b.textContent=n.b;p.append(h,b);openOv('note')}
 /* Funk / Untertitel */
-let subT=0;function say2(who,txt,voice){const e=$('sub');e.innerHTML='';if(who){const b=document.createElement('b');b.textContent=who;e.append(b)}e.append(document.createTextNode(txt));e.style.opacity=1;subT=2.5+txt.length*.055;if(voice){sfx('static');setTimeout(()=>speak(txt,.72),250)}}
+let subT=0;function say2(who,txt,voice){const e=$('sub');e.innerHTML='';if(who){const b=document.createElement('b');b.textContent=who;e.append(b)}e.append(document.createTextNode(txt));e.style.opacity=1;subT=4+txt.length*.065;e.classList.toggle('radio',!!voice);if(voice)sfx('static')}
 function radio(t){say2('FUNK · LEITSTELLE KRÜGER',t,true)}
 let hintT=0;function hint(t,d){$('hint').textContent=t;$('hint').style.opacity=1;hintT=d||4}
 let toastT=0;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');toastT=2.4}
@@ -614,11 +618,11 @@ function triggers(){const c=cellOf(PL.x),r=cellOf(PL.z);
 function chooseExit(){if(FLAGS.ending)return;FLAGS.ending=1;endSeq('bad')}
 function endGood(){if(FLAGS.ending)return;FLAGS.ending=1;endSeq('good')}
 function endSeq(k){EN.on=false;CON.g.visible=false;lantern.intensity=0;state='cine';hush();$('hud').hidden=true;
-  if(k==='good'){sfx('clank');sfx('rumble',9);setTimeout(()=>{sfx('bell');FX&&(FX.uniforms.flash.value=.3)},2500);flicker(2)}else{sfx('door');later(600,()=>speak('Danke, Jonas. Jetzt bin ich frei.',.6))}
+  if(k==='good'){sfx('clank');sfx('rumble',9);setTimeout(()=>{sfx('bell');FX&&(FX.uniforms.flash.value=.3)},2500);flicker(2)}else{sfx('door')}
   setTimeout(()=>{$('fade').style.background=k==='good'?'#fff3dc':'#ffffff';$('fade').style.opacity=1},k==='good'?3500:1800);
   setTimeout(()=>{$('fade').style.opacity=0;$('fade').style.background='#000';state='end';const tag=k==='good'?'ENDE 2 VON 2':'ENDE 1 VON 2';
     $('endTag').textContent=tag;$('endTitle').textContent=k==='good'?'DIE LETZTE FAHRT':'DER AUSGANG';
-    $('endTxt').textContent=k==='good'?'Du legst Weiche 4 zurück. Warmes Licht fährt in den Tunnel.\nDer Schaffner nimmt seine Mütze ab, nickt dir zu und steigt ein.\nHinter einer Scheibe winkt ein kleines Mädchen mit Buntstiften.\nNeben ihr sitzt ein Mann, der aussieht wie dein Großvater auf dem alten Foto.\n\n06:00 Uhr. Deine Schicht ist vorbei.\nAm Lindenhof läutet nie wieder eine Glocke.':'Kalte Luft. Nieselregen. Die Tür fällt hinter dir ins Schloss.\nIrgendwo unter der Stadt lacht ein Mann, der seit 1987 auf diesen Moment gewartet hat.\n\nAm nächsten Morgen melden Fahrgäste einen alten Zug,\nder an jeder Station der Stadt vorbeifährt, ohne zu halten.\nIm letzten Wagen: ein Schaffner mit Laterne.\n\n'+(INV.tickets.length<3?'Vielleicht hättest du alle Fahrkarten finden sollen.':'Du hattest alle Fahrkarten. Du hast sie nicht benutzt.');
+    $('endTxt').textContent=k==='good'?'Du legst Weiche 4 zurück. Warmes Licht fährt in den Tunnel.\nDer Schaffner nimmt seine Mütze ab, nickt dir zu und steigt ein.\nHinter einer Scheibe winkt ein kleines Mädchen mit Buntstiften.\nNeben ihr sitzt ein Mann, der aussieht wie dein Großvater auf dem alten Foto.\n\n06:00 Uhr. Deine Schicht ist vorbei.\nAm Lindenhof läutet nie wieder eine Glocke.':'Hinter dir knistert das Funkgerät: „Danke, Jonas. Jetzt bin ich frei.“\n\nKalte Luft. Nieselregen. Die Tür fällt hinter dir ins Schloss.\nIrgendwo unter der Stadt lacht ein Mann, der seit 1987 auf diesen Moment gewartet hat.\n\nAm nächsten Morgen melden Fahrgäste einen alten Zug,\nder an jeder Station der Stadt vorbeifährt, ohne zu halten.\nIm letzten Wagen: ein Schaffner mit Laterne.\n\n'+(INV.tickets.length<3?'Vielleicht hättest du alle Fahrkarten finden sollen.':'Du hattest alle Fahrkarten. Du hast sie nicht benutzt.');
     if(!SAVE.endings.includes(k))SAVE.endings.push(k);SAVE.cp=null;store();$('end').hidden=false},k==='good'?5200:3400)}
 
 /* ================= OBERFLÄCHE & EINGABE ================= */

@@ -1,5 +1,5 @@
 // Nachtschicht – Offline-Cache. Bei jedem Spiel-Update die Versionsnummer erhöhen.
-const CACHE = 'nachtschicht-v1';
+const CACHE = 'nachtschicht-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
