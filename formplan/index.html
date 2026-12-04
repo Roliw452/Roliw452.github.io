@@ -856,8 +856,6 @@ h1.t{font-size:22px;letter-spacing:-.025em}
 .trl .sti{width:28px;height:28px}
 
 /* Statistik: eigener Farbakzent */
-.pg.tab-prog{--ac:var(--st);--ac-soft:rgba(255,122,69,.14);--ac-ink:#1a0a03}
-.pg.tab-prog{margin:calc(-8px - env(safe-area-inset-top,0px)) -14px 0;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 0;background:radial-gradient(130% 360px at 20% 0,rgba(255,122,69,.42),rgba(255,122,69,.12) 50%,rgba(255,122,69,0) 80%) no-repeat}
 h1.t.up{text-transform:uppercase;letter-spacing:.02em;font-size:24px;font-weight:800}
 .utabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 -2px}
 .utabs button{flex:1;padding:10px 2px 11px;font-size:13.5px;font-weight:600;color:var(--dim);position:relative}
@@ -1033,6 +1031,28 @@ h1.t.up{text-transform:uppercase;letter-spacing:.02em;font-size:24px;font-weight
 #evburst i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:evdrop linear forwards}
 @keyframes evdrop{0%{transform:translate3d(0,0,0) rotate(0)}100%{transform:translate3d(30px,105vh,0) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.evegg,.pg.lg-heart .brand i::after,.pg.lg-sun .brand i::after{animation:none}}
+.bkerr{color:var(--badc,#ff5f57)}
+.rseg{grid-template-columns:repeat(5,1fr)}
+.rseg button{min-height:44px;font-size:16px}
+.chip.fl{font-size:12.5px;padding:7px 12px}
+.chip.fl.on{background:rgba(255,95,87,.16);border-color:var(--badc);color:var(--badc)}
+.prl b.num{font-size:14px;white-space:nowrap}
+.vols{display:flex;flex-direction:column;gap:8px}
+.vrow{display:grid;grid-template-columns:72px 1fr 26px;align-items:center;gap:8px}
+.vn{font-size:12.5px;color:var(--mu)}
+.vv{font-size:13px;font-weight:700;text-align:right}
+.vbar{position:relative;height:12px;border-radius:6px;background:var(--s3);overflow:hidden}
+.vbar .band{position:absolute;top:0;bottom:0;background:rgba(var(--str,232,223,207),.16)}
+.vbar .cur{position:absolute;left:0;top:2px;bottom:2px;border-radius:4px;background:var(--mu)}
+.vbar .cur.ok{background:var(--st)}
+.vbar .avg{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--tx);opacity:.7}
+.wleg{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.wleg span{display:inline-flex;align-items:center;gap:5px}
+.wleg i{display:inline-block}
+.wleg i.pt{width:6px;height:6px;border-radius:50%;background:var(--mu)}
+.wleg i.ln{width:14px;height:2.5px;border-radius:2px;background:var(--ac)}
+.wleg i.pr{width:14px;height:0;border-top:2px dashed var(--ac);opacity:.75}
+.keyrisk{margin:6px 0 0 16px;display:flex;flex-direction:column;gap:5px;line-height:1.4}
 
 </style>
 </head>
@@ -1087,14 +1107,20 @@ async function sample(prompt,o){
   content.push({type:'text',text:String(prompt)});
   const model=o.modelTier==='quick'?MODELS.fast:MODELS[ai.model()];
   const body={model,max_tokens:8000,stream:true,messages:[{role:'user',content}]};
+  /* Zeitlimit, damit nichts endlos lädt; ein Abbruch von außen gilt weiter */
+  const ctl=new AbortController(),lim=window.__fpAiLimit||(o.modelTier==='quick'?60000:150000);let timedOut=false;
+  const tm=setTimeout(()=>{timedOut=true;ctl.abort();},lim);
+  if(o.signal){if(o.signal.aborted)ctl.abort();else o.signal.addEventListener('abort',()=>ctl.abort(),{once:true});}
   let r;
   try{
-    r=await fetch(API,{method:'POST',signal:o.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+    r=await fetch(API,{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
   }catch(e){
+    clearTimeout(tm);
+    if(timedOut)throw {code:'timeout',message:'Die KI hat zu lange gebraucht. Versuch es gleich noch einmal.'};
     if(o.signal&&o.signal.aborted)throw e;
     throw {code:'offline',message:'Keine Internetverbindung. Die KI braucht Internet, alles andere geht auch offline.'};
   }
-  if(!r.ok){let t='';try{t=await r.text();}catch(e){}throw apiErr(r.status,t);}
+  if(!r.ok){clearTimeout(tm);let t='';try{t=await r.text();}catch(e){}throw apiErr(r.status,t);}
   /* Antwort kommt Stück für Stück (Server-Sent Events) */
   let text='',stop='',buf='';
   const rd=r.body.getReader(),dec=new TextDecoder();
@@ -1105,12 +1131,20 @@ async function sample(prompt,o){
     else if(ev.type==='message_delta'&&ev.delta&&ev.delta.stop_reason)stop=ev.delta.stop_reason;
     else if(ev.type==='error'){const er=ev.error||{};throw apiErr(er.type==='overloaded_error'?529:0,JSON.stringify(ev));}
   };
-  for(;;){
+  try{for(;;){
     const {value,done}=await rd.read();
     if(done)break;
     buf+=dec.decode(value,{stream:true});
     let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).replace(/\r$/,'');buf=buf.slice(i+1);handle(line);}
+  }}catch(e){
+    clearTimeout(tm);
+    if(timedOut)throw {code:'timeout',message:'Die KI hat zu lange gebraucht. Versuch es gleich noch einmal.'};
+    if(e&&e.code)throw e;
+    if(o.signal&&o.signal.aborted)throw e;
+    throw {code:'offline',message:'Die Verbindung zur KI ist abgebrochen. Prüf dein Internet und versuch es nochmal.'};
   }
+  clearTimeout(tm);
+  if(!text)throw {code:'api',message:'Die KI hat keine Antwort geschickt. Versuch es nochmal.'};
   if(buf)handle(buf.trim());
   return {text,truncated:stop==='max_tokens'};
 }
@@ -1276,7 +1310,7 @@ function fmtDate(iso){return new Date(iso+'T12:00:00').toLocaleDateString('de-DE
 
 /* ===== Zustand ===== */
 /* Fehlerprotokoll im eigenen Speicher: hilft, Probleme auf dem Handy zu finden (keine persönlichen Inhalte) */
-const APP_VER='v16';
+const APP_VER='v17';
 function diag(k,m){try{S.diag=(S.diag||[]).concat({t:new Date().toISOString().slice(5,19),v:APP_VER,k,m:String(m).slice(0,220)}).slice(-25);persist();}catch(e){}}
 try{window.addEventListener('error',e=>diag('err',(e.message||'')+' '+(e.filename||'').slice(-30)+':'+(e.lineno||'')));
   window.addEventListener('unhandledrejection',e=>{const r=e.reason;diag('rej',r&&r.stack?r.stack.slice(0,200):String(r));});}catch(e){}
@@ -1288,7 +1322,7 @@ const S={
   plan:null,src:'ai',
   weights:[],hist:[],loads:{},log:{},pin:{},adj:0,adjAt:'',
   food:{recipes:null,src:'builtin',mine:[],ing:{},fav:[]},shop:{},eat:{},
-  coach:{msgs:[],busy:false},xm:{o:{},d:{}},ev:{d:{},b:{},egg:{}},
+  coach:{msgs:[],busy:false},xm:{o:{},d:{}},ev:{d:{},b:{},egg:{}},pr:{},
   ui:{selDay:-1,selD:-1,wd:-1,openDay:0,openWd:-1,openBatch:null,tgt:null,openEx:null,foodDay:-1,openMeal:null,measure:false,foodView:'plan',progView:'weight'},
   meter:null,ctrl:null,sess:null,sheet:null,busy:{}
 };
@@ -1315,23 +1349,53 @@ function snapData(s){
   return d&&d.plan?d:null;
 }
 function snapshot(){
-  return JSON.parse(JSON.stringify({v:3,p:S.p,plan:S.plan,src:S.src,weights:S.weights,hist:S.hist.slice(-200),loads:S.loads,log:S.log,pin:S.pin,tip:S.tip||null,diag:(S.diag||[]).slice(-25),adj:S.adj,adjAt:S.adjAt,food:S.food,shop:S.shop,eat:S.eat||{},ana:S.ana||null,coach:S.coach.msgs.slice(-16),ts:Date.now(),xm:S.xm,ev:S.ev}));
+  return JSON.parse(JSON.stringify({v:3,appVer:APP_VER,p:S.p,plan:S.plan,src:S.src,weights:S.weights,hist:S.hist.slice(-200),loads:S.loads,log:S.log,pin:S.pin,tip:S.tip||null,diag:(S.diag||[]).slice(-25),adj:S.adj,adjAt:S.adjAt,food:S.food,shop:S.shop,eat:S.eat||{},ana:S.ana||null,coach:S.coach.msgs.slice(-16),ts:Date.now(),xm:S.xm,ev:S.ev,pr:S.pr||{}}));
 }
 let persistTimer=null;
 function persist(){
   clearTimeout(persistTimer);
   persistTimer=setTimeout(persistNow,300);
 }
+/* Lokal speichern. Ist der Speicher voll: erst die alte Sicherheitskopie freigeben, dann ohne Nebensachen speichern, sonst warnen */
+function saveLocal(data){
+  const json=JSON.stringify(data);
+  try{localStorage.setItem('formplan',json);S._saveErr=0;return true;}catch(e){}
+  try{localStorage.removeItem('formplan_prev');localStorage.setItem('formplan',json);S._saveErr=0;return true;}catch(e){}
+  try{const lean=Object.assign({},data,{diag:[],coach:[],tip:null,ana:null,lean:1});localStorage.setItem('formplan',JSON.stringify(lean));S._saveErr=0;return true;}catch(e){}
+  if(!S._saveErr){S._saveErr=1;try{diag('save','voll '+json.length);}catch(e){}try{toast('Speichern hat nicht geklappt: Speicher voll. Bitte unter Einstellungen „Daten sichern“.');}catch(e){}}
+  return false;
+}
 async function persistNow(){
   let data;
-  try{data=snapshot();}catch(e){return;}
-  try{localStorage.setItem('formplan',JSON.stringify(data));}catch(e){}
+  try{data=snapshot();}catch(e){try{diag('save','snapshot '+(e&&e.message));}catch(x){}return;}
+  saveLocal(data);
   try{const ref=await withTimeout(getDoc(),6000);if(ref)await ref.set(data);}catch(e){}
 }
+/* Sicherheitskopie des aktuellen Stands (zum Zurückholen in den Einstellungen) */
+function safeCopy(why,data){
+  try{
+    const raw=data?(typeof data==='string'?data:JSON.stringify(data)):JSON.stringify(snapshot());
+    localStorage.setItem('formplan_prev',JSON.stringify({at:new Date().toISOString(),why:String(why||'').slice(0,80),raw}));
+    return true;
+  }catch(e){return false;}
+}
+function prevCopy(){try{const p=JSON.parse(localStorage.getItem('formplan_prev')||'null');return p&&p.raw?p:null;}catch(e){return null;}}
 async function restore(){
   let data=null;
   try{const ref=await withTimeout(getDoc(),5000);if(ref)data=snapData(await ref.get());}catch(e){}
-  if(!data){try{data=JSON.parse(localStorage.getItem('formplan')||'null');if(!(data&&data.plan))data=null;}catch(e){data=null;}}
+  if(!data){
+    let raw=null;try{raw=localStorage.getItem('formplan');}catch(e){}
+    if(raw){
+      try{data=JSON.parse(raw);if(!(data&&data.plan))data=null;}catch(e){data=null;}
+      /* Nicht lesbar, aber da: aufbewahren, bevor irgendetwas sie überschreibt */
+      if(!data&&raw.length>200){
+        let bad=false;try{const o=JSON.parse(raw);bad=!(o&&o.plan)&&!!(o&&(o.hist||o.log));}catch(e){bad=true;}
+        if(bad){try{if(!localStorage.getItem('formplan_defekt'))localStorage.setItem('formplan_defekt',raw);}catch(e){}S._broken={n:raw.length};}
+      }
+    }
+  }
+  /* Neue App-Version: einmal den Stand von vorher sichern */
+  if(data&&data.plan&&data.appVer!==APP_VER)safeCopy('Vor dem Update auf '+APP_VER,data);
   return data;
 }
 function applySaved(d){
@@ -1351,7 +1415,13 @@ function applySaved(d){
   S.tip=d.tip&&typeof d.tip==='object'&&typeof d.tip.t==='string'?{d:String(d.tip.d||''),t:d.tip.t.slice(0,300),k:typeof d.tip.k==='string'?d.tip.k:''}:null;
   S.diag=Array.isArray(d.diag)?d.diag.slice(-25):[];
   S.pin={};if(d.pin&&typeof d.pin==='object')Object.keys(d.pin).forEach(k=>{const v=+d.pin[k];if(isFinite(v)&&v>=0&&v<1000)S.pin[k]=v;});
-  if(d.log&&typeof d.log==='object'){S.log={};Object.keys(d.log).forEach(k=>{const a=d.log[k];if(Array.isArray(a))S.log[k]=a.filter(e=>e&&e.d&&Array.isArray(e.sets)).map(e=>({d:String(e.d),n:+e.n||e.sets.length,sets:e.sets.filter(x=>Array.isArray(x)&&isFinite(+x[0])&&isFinite(+x[1])).map(x=>[+x[0],+x[1]]),done:e.done?1:0,f:[1,2,3].indexOf(+e.f)>=0?+e.f:0})).slice(-14);});}
+  if(d.log&&typeof d.log==='object'){S.log={};Object.keys(d.log).forEach(k=>{const a=d.log[k];if(Array.isArray(a))S.log[k]=a.filter(e=>e&&e.d&&Array.isArray(e.sets)).map(e=>({d:String(e.d),n:+e.n||e.sets.length,sets:e.sets.filter(x=>Array.isArray(x)&&isFinite(+x[0])&&isFinite(+x[1])).map(x=>x[2]!=null&&isFinite(+x[2])&&+x[2]>=0&&+x[2]<=4?[+x[0],+x[1],Math.round(+x[2])]:[+x[0],+x[1]]),done:e.done?1:0,f:[1,2,3].indexOf(+e.f)>=0?+e.f:0,...(e.p?{p:1}:{}),...(e.t?{t:1}:{})})).slice(-14);});}
+  S.pr={};if(d.pr&&typeof d.pr==='object')Object.keys(d.pr).forEach(k=>{const p=d.pr[k];if(!p||typeof p!=='object')return;const o={};
+    if(Array.isArray(p.w)&&isFinite(+p.w[0])&&isFinite(+p.w[1]))o.w=[+p.w[0],+p.w[1],String(p.w[2]||'')];
+    if(Array.isArray(p.e)&&isFinite(+p.e[0]))o.e=[+p.e[0],+p.e[1],+p.e[2],String(p.e[3]||'')];
+    if(Array.isArray(p.r)&&isFinite(+p.r[0]))o.r=[+p.r[0],String(p.r[1]||'')];
+    S.pr[k]=o;});
+  prBackfill();
   S.adj=+d.adj||0;S.adjAt=d.adjAt||'';
   if(d.food&&typeof d.food==='object')S.food={recipes:Array.isArray(d.food.recipes)?d.food.recipes:null,src:d.food.src||'builtin',mine:Array.isArray(d.food.mine)?d.food.mine.filter(r=>r&&r.name&&Array.isArray(r.zutaten)).slice(0,200):[],ing:d.food.ing&&typeof d.food.ing==='object'?d.food.ing:{},fav:Array.isArray(d.food.fav)?d.food.fav.filter(f=>f&&f.n&&Array.isArray(f.h)).slice(0,20):[]};
   if(d.shop&&typeof d.shop==='object')S.shop=d.shop;
@@ -2454,24 +2524,42 @@ function estLoad(ex,p){
   return loadRound(L[0],w*L[1]*lv*sx*ag*rf);
 }
 /* Protokoll: S.log[Übung] = [{d, n, sets:[[kg, wdh], …], done}] , neueste zuletzt */
+/* RIR = Wiederholungen in Reserve (0 bis 4, 4 heißt 4 oder mehr). Gilt für einen Satz des heutigen Eintrags */
+function todayEntry(key){const arr=S.log[key];if(!arr||!arr.length)return null;const e=arr[arr.length-1];return e.d===isoDate()?e:null;}
+function setRir(key,si,v){const e=todayEntry(key);if(!e||!e.sets[si])return;e.sets[si][2]=Math.max(0,Math.min(4,v|0));persist();}
+function setFlag(key,f,on){const e=todayEntry(key);if(!e)return;if(on)e[f]=1;else delete e[f];persist();}
+const rirTxt=v=>v>=4?'4 oder mehr Wdh.':v===1?'1 Wdh.':v+' Wdh.';
+/* Geschätztes Maximalgewicht für 1 Wiederholung (Epley), nur bis 12 Wiederholungen sinnvoll */
+const e1rm=(kg,reps)=>kg>0&&reps>=1&&reps<=12?kg*(1+reps/30):null;
+/* Persönliche Rekorde, dauerhaft gespeichert (der Verlauf je Übung hält nur die letzten 14 Einheiten) */
+function prCheck(key,kg,reps,d,quiet){
+  S.pr=S.pr||{};const p=S.pr[key]||(S.pr[key]={});let msg=null;
+  if(kg>0){
+    if(!p.w||kg>p.w[0]+1e-6||(Math.abs(kg-p.w[0])<1e-6&&reps>p.w[1])){if(p.w&&kg>p.w[0]+1e-6)msg=fmtKg(kg)+' kg × '+reps;p.w=[kg,reps,d];}
+    const e=e1rm(kg,reps);
+    if(e&&(!p.e||e>p.e[0]+0.05)){if(p.e&&!msg)msg='geschätztes Maximum '+fmtKg(Math.round(e*2)/2)+' kg';p.e=[Math.round(e*10)/10,kg,reps,d];}
+  }else if(!p.r||reps>p.r[0]){if(p.r)msg=reps+(reps===1?' Wiederholung':' Wiederholungen');p.r=[reps,d];}
+  return quiet?null:msg;
+}
+function prBackfill(){
+  S.pr=S.pr||{};
+  Object.keys(S.log||{}).forEach(k=>(S.log[k]||[]).forEach(e=>(e.sets||[]).forEach(x=>prCheck(k,+x[0],+x[1],e.d,true))));
+}
 function logSet(key,n,kg,reps){
   if(S.pin)delete S.pin[key];
   const iso=isoDate(),arr=S.log[key]||(S.log[key]=[]);
   let e=arr.length?arr[arr.length-1]:null;
   if(!e||e.d!==iso||e.done){e={d:iso,n:n,sets:[]};arr.push(e);if(arr.length>14)arr.shift();}
-  e.sets.push([kg,reps]);
+  const prev=e.sets.length?e.sets[e.sets.length-1]:null;
+  e.sets.push(prev&&prev[2]!=null?[kg,reps,prev[2]]:[kg,reps]);
   if(e.sets.length>=n)e.done=1;
+  return prCheck(key,kg,reps,iso);
 }
 const fmtKg=kg=>nf1.format(kg).replace(/,0$/,'');
 const bestKg=e=>e.sets.reduce((a,s)=>Math.max(a,s[0]),0);
 const fmtSets=e=>{const kg=bestKg(e);return (kg>0?fmtKg(kg)+' kg × ':'')+e.sets.map(s=>s[1]).join('·');};
-/* Wie schwer war's? 1 = leicht, 2 = gut, 3 = am Limit. Gilt für das heutige Training dieser Übung */
+/* Alte Bewertung je Übung (1 = leicht, 2 = gut, 3 = am Limit). Wird nur noch gelesen, die App fragt jetzt nach der Reserve je Satz */
 const FEEL=['','leicht','gut','am Limit'];
-function rateEx(key,v){
-  const arr=S.log[key];if(!arr||!arr.length)return;
-  const e=arr[arr.length-1];if(e.d!==isoDate())return;
-  e.f=v;persist();
-}
 /* Vorschlag für das nächste Training einer Übung (doppelte Progression: erst Wiederholungen, dann Gewicht) */
 function suggestAuto(ex){
   const key=exKey(ex),L=loadOf(ex),t=L[0],R=repRange(ex.wdh);
@@ -2487,22 +2575,34 @@ function suggestAuto(ex){
   const e=arr[arr.length-1],prev=arr.length>1?arr[arr.length-2]:null;
   const W=bestKg(e),sets=e.sets.filter(s=>W<=0||s[0]>=W*0.9),reps=sets.map(s=>s[1]);
   const minR=Math.min.apply(null,reps),last='Letztes Mal: '+fmtSets(e);
+  /* Schmerz oder unsaubere Technik: nie steigern */
+  if(e.p){
+    const twice=prev&&prev.p&&W>0;
+    if(twice){const kg=Math.max(0,loadRound(t,W*0.9));return {kg,reps:R.lo,up:false,down:true,last,why:'Zweimal Schmerzen bei dieser Übung: etwa 10 % leichter. Tut es weiter weh, tausch die Übung und lass es abklären.'};}
+    return {kg:W,reps:Math.min(R.hi,Math.max(R.lo,minR)),up:false,last,why:'Letztes Mal mit Schmerzen: kein höheres Gewicht. Bleib sauber und schmerzfrei, sonst leichter.'};
+  }
+  if(e.t)return {kg:W,reps:Math.min(R.hi,Math.max(R.lo,minR)),up:false,last,why:'Letztes Mal war die Technik unsauber: gleiches Gewicht, erst saubere Wiederholungen.'};
   if(!e.done)return {kg:W,reps:Math.min(R.hi,Math.max(R.lo,minR)),up:false,last,why:'Letztes Mal nicht fertig. Gleiches Gewicht noch einmal.'};
   const allHi=reps.every(r=>r>=R.hi),allLo=reps.every(r=>r>=R.lo);
+  /* Reserve: der härteste Satz zählt. Ohne Angabe die alte Bewertung leicht/gut/am Limit */
+  const rv=sets.map(x=>x[2]).filter(v=>v!=null&&v>=0&&v<=4);
+  let rir=rv.length?Math.min.apply(null,rv):null,rAvg=rv.length?rv.reduce((a,b)=>a+b,0)/rv.length:null;
+  if(rir==null&&+e.f){rir=+e.f===1?3:+e.f===2?2:0;rAvg=rir;}
+  const resTxt=rir!=null?(rir===0?', mindestens ein Satz bis ans Limit':', noch '+rirTxt(rir)+' Reserve'):'';
   if(t==='bw'||t==='tm'){
     if(allHi)return {kg:0,reps:minR+(R.sec?5:2),up:true,last,why:'Alle Sätze geschafft. Diesmal '+(R.sec?'5 Sekunden':'2 Wiederholungen')+' mehr, oder wähle eine schwerere Variante.'};
     return {kg:0,reps:allLo?Math.min(R.hi,minR+1):R.lo,up:false,last,why:allLo?'Versuche eine Wiederholung mehr.':'Bleib bei sauberer Technik, dann kommen die Wiederholungen.'};
   }
-  const f=+e.f||0;
   if(allHi){
-    const big=(minR>=R.hi+3||f===1)&&!R.sec;
+    /* Kleine Schritte: eine Stufe. Zwei Stufen nur, wenn alle Sätze weit über dem Bereich lagen und noch Reserve war */
+    const big=minR>=R.hi+3&&(rir==null||rir>=2)&&!R.sec;
     let kg=loadUp(t,W);if(big)kg=loadUp(t,kg);
     if(t==='bx'&&W<=0)kg=2.5;
-    return {kg,reps:R.lo,up:true,last,why:(f===1?'Alle Sätze geschafft und es war leicht: ':'Alle Sätze geschafft: ')+(t==='bx'&&W<=0?'Zusatzgewicht ':'')+'+'+fmtKg(kg-W)+' kg.'};
+    return {kg,reps:R.lo,up:true,last,why:'Alle Sätze am oberen Ende ('+R.hi+unit+')'+resTxt+': '+(t==='bx'&&W<=0?'Zusatzgewicht ':'')+'+'+fmtKg(kg-W)+' kg.'+(big?' Du warst weit über dem Bereich.':'')};
   }
-  if(allLo&&f===1){const r=Math.min(R.hi,minR+2);return {kg:W,reps:r,up:false,last,why:'Es war leicht: diesmal '+r+unit+' pro Satz.'};}
-  if(allLo&&f===3)return {kg:W,reps:Math.max(R.lo,minR),up:false,last,why:'Letztes Mal am Limit: gleiches Gewicht, gleiche Wiederholungen, saubere Technik.'};
-  if(allLo)return {kg:W,reps:Math.min(R.hi,minR+1),up:false,last,why:'Gleiches Gewicht, versuche '+(Math.min(R.hi,minR+1))+unit+' pro Satz. Bei '+R.hi+unit+' in allen Sätzen steigt das Gewicht.'};
+  if(allLo&&rAvg!=null&&rAvg>=3){const r=Math.min(R.hi,minR+2);return {kg:W,reps:r,up:false,last,why:'Noch viel Reserve (etwa '+rirTxt(Math.round(rAvg))+'): diesmal '+r+unit+' pro Satz.'};}
+  if(allLo&&rir===0)return {kg:W,reps:Math.max(R.lo,minR),up:false,last,why:'Ein Satz ging bis ans Limit: gleiches Gewicht, gleiche Wiederholungen, sauber.'};
+  if(allLo)return {kg:W,reps:Math.min(R.hi,minR+1),up:false,last,why:'Gleiches Gewicht'+resTxt+', versuche '+(Math.min(R.hi,minR+1))+unit+' pro Satz. Bei '+R.hi+unit+' in allen Sätzen steigt das Gewicht.'};
   /* mindestens ein Satz unter dem Bereich */
   const prevW=prev?bestKg(prev):0,prevFail=prev&&prev.done&&Math.abs(prevW-W)<0.01&&prev.sets.some(s=>s[1]<R.lo);
   if(prevFail&&W>0){const kg=Math.max(0,loadRound(t,W*0.9));return {kg,reps:R.hi>R.lo?R.lo:R.hi,up:false,down:true,last,why:'Zweimal zu schwer. Etwa 10 % weniger, dann baust du sauber wieder auf.'};}
@@ -3200,7 +3300,7 @@ function aiMsg(e){
   const code=e&&e.code;
   if(code==='not_granted')return 'Die KI-Funktion wurde nicht freigegeben. Erlaube sie und versuche es noch einmal.';
   if(code==='rate_limited')return 'Gerade sind zu viele Anfragen unterwegs. Warte kurz und versuche es noch einmal.';
-  if(code==='unavailable')return window.__FP_APP?'Für die KI fehlt noch dein Schlüssel. Trag ihn in den Einstellungen unter „KI“ ein oder nutze den Standardplan.':'Die KI-Funktion ist in dieser Ansicht nicht verfügbar. Öffne die App im Claude-Chat.';
+  if(code==='unavailable')return window.__FP_APP?'Für die KI fehlt noch dein Schlüssel. Trag ihn in den Einstellungen unter „KI“ ein.':'Die KI-Funktion ist in dieser Ansicht nicht verfügbar. Öffne die App im Claude-Chat.';
   return (e&&e.message)?e.message:'Die KI konnte nicht antworten.';
 }
 function parseJson(t){
@@ -3697,6 +3797,7 @@ function viewOnboard(){
         opt('Nur Ausdauer','Kondition und Herz-Kreislauf verbessern',p.goal==='endurance',()=>{p.goal='endurance';render();})));
     if(p.goal!=='endurance')put(root,el('div',{class:'col g8'},el('span',{class:'lbl',text:'Wie definiert möchtest du aussehen?'}),
       seg([{v:'light',t:'Leicht'},{v:'def',t:'Definiert'},{v:'very',t:'Sehr definiert'}],p.def,v=>{p.def=v;render();})));
+    if(S._broken)put(root,brokenRow());
     if(window.__FP_APP&&window.__fpAI){
       const ob=S.ui.obx||'';
       put(root,el('div',{class:'row g8 wrap'},
@@ -3818,7 +3919,7 @@ function viewError(){
 function resetAll(){
   const keep=S.p.snd;
   S.plan=null;S.weights=[];S.hist=[];S.loads={};S.adj=0;S.adjAt='';S.food={recipes:null,src:'builtin'};S.shop={};S.coach={msgs:[],busy:false};
-  S.log={};S.pin={};S.p.goalT=null;S.p.bfA=null;S.p.bf='';S.p.bfSrc='';S.p.note='';S.p.avoid='';S.p.kcalCustom='';S.p.kcalFrom='';S.p.protCustom='';
+  S.log={};S.pin={};S.pr={};S.p.goalT=null;S.p.bfA=null;S.p.bf='';S.p.bfSrc='';S.p.note='';S.p.avoid='';S.p.kcalCustom='';S.p.kcalFrom='';S.p.protCustom='';
   S.view='onboard';S.step=0;S.sheet=null;S.tab='today';
   persistNow();render();top();
 }
@@ -4035,7 +4136,7 @@ function widgets(c,wk,ti){
       W('🔥 Kalorien',nf0.format(round10(c.kcal)),'kcal',modeShort(c)||'pro Tag',()=>goTab('food')),
     et.n?W('🥩 Eiweiß',nf0.format(et.p)+' / '+nf0.format(c.prot),'g','gegessen',()=>goTab('food'),el('div',{class:'bar'},el('i',{style:'width:'+Math.round(Math.min(1,et.p/c.prot)*100)+'%'}))):
       W('🥩 Eiweiß',nf0.format(Math.round(c.prot)),'g','pro Tag',()=>goTab('food')),
-    W('⚖️ Gewicht',nf1.format(last?last.kg:+S.p.w),'kg',tr&&tr.slope!=null?(tr.slope>0?'+':'')+nf1.format(tr.slope)+' kg pro Woche':(last?'Eintragen':'Noch kein Eintrag'),toProg('weight'),S.weights.length>1?sparkline(S.weights):null),
+    W('⚖️ Gewicht',nf1.format(last?last.kg:+S.p.w),'kg',tr&&tr.slope!=null?(tr.slope>=0.05?'+':'')+tf(tr.slope)+' kg pro Woche':(last?'Eintragen':'Noch kein Eintrag'),toProg('weight'),S.weights.length>1?sparkline(S.weights):null),
     W('📅 Woche',Math.min(n,goal)+' / '+goal,'',n>=goal?'Alles geschafft':'Einheiten',()=>goTab('plan'),dots),
     W('🎯 Ziel',goalTxt[0],'',goalTxt[1],toProg('weight')),
     W('💧 Wasser',nf1.format(c.water),'Liter','pro Tag',()=>goTab('food')),
@@ -4139,7 +4240,7 @@ function progressCard(c){
     el('button',{type:'button',class:'row sp',style:'width:100%;text-align:left',onclick:()=>goTab('prog')},el('h2',{class:'s',text:'Fortschritt'}),el('span',{class:'sm ac',text:goal||'Ansehen'})),
     el('div',{class:'row sp',style:'align-items:flex-end'},
       el('div',{class:'big num'},nf1.format(cur),el('small',{text:'kg'})),
-      tr&&tr.slope!=null?el('span',{class:'pill'+(c.mode==='defizit'&&tr.slope<0?' ac':''),text:(tr.slope>0?'+':'')+nf1.format(tr.slope)+' kg/Woche'}):el('span',{class:'sm mu',text:S.weights.length?S.weights.length+' Einträge':'Noch kein Eintrag'})),
+      tr&&tr.slope!=null?el('span',{class:'pill'+(c.mode==='defizit'&&tr.slope<0?' ac':''),text:(tr.slope>=0.05?'+':'')+tf(tr.slope)+' kg/Woche'}):el('span',{class:'sm mu',text:S.weights.length?S.weights.length+' Einträge':'Noch kein Eintrag'})),
     sparkline(S.weights),
     el('div',{class:'wquick'},
       el('button',{type:'button',class:'ibtn',onclick:()=>step(-0.1),'aria-label':'0,1 kg weniger'},ico('minus',16)),
@@ -4188,17 +4289,31 @@ function weightEntry(){
       el('button',{type:'button',class:'btn sm',onclick:save},todayW?'Ändern':'Speichern')),
     S.weights.length<4?el('p',{class:'xs mu',text:'Am besten morgens nach dem Aufstehen wiegen.'}):null);
 }
+const WEIGHT_NOTE='Das Gewicht allein zeigt nicht sicher, ob du Fett verlierst oder Muskeln aufbaust. Taille, Kraftwerte und Spiegel helfen beim Einordnen.';
+function adviceBasis(tr,ea){
+  return 'Grundlage: '+tr.n+' Wiegungen über '+tr.span+' Tage, Trend '+(tr.slope>=0.05?'+':'')+tf(tr.slope)+' kg pro Woche'+
+    (ea.days>=7?' · gegessen im Schnitt '+nf0.format(round10(ea.kc))+' kcal an '+ea.days+' von 14 Tagen':' · Essen nur an '+ea.days+' von 14 Tagen eingetragen')+'.';
+}
 function adviceCard(c){
   const tr=weightTrend(),adv=calorieAdvice(c,tr);
   const iso=isoDate();
   if(!adv)return null;
+  /* Nur bei genug Daten: mindestens 6 Wiegungen über 14 Tage, nie wegen einzelner Tage */
+  if(!tr||tr.n<6||tr.span<14)return null;
   if(S.adjAt&&dayNum(iso)-dayNum(S.adjAt)<7)return null;
+  const ea=eatAvg(14),basis=el('p',{class:'xs mu',text:adviceBasis(tr,ea)}),note=el('p',{class:'xs mu',text:WEIGHT_NOTE});
+  /* Wer über dem Ziel isst, bekommt keine weitere Kürzung vorgeschlagen */
+  if(adv.step<0&&ea.days>=7&&ea.kc>c.kcal+150)return el('div',{class:'card hl col g8'},el('span',{class:'kick',text:'Kalorien prüfen'}),
+    el('p',{text:'Du nimmst langsamer ab als geplant. Laut deinen Einträgen isst du aber im Schnitt '+nf0.format(round10(ea.kc))+' kcal, also mehr als dein Ziel von '+nf0.format(round10(c.kcal))+' kcal.'}),
+    el('p',{class:'sm mu',text:'Bevor das Ziel sinkt: erst zwei Wochen lang das jetzige Ziel einhalten. Dann zeigt der Trend, ob es wirklich angepasst werden muss.'}),basis,
+    btn('Verstanden','sm',()=>{S.adjAt=iso;persist();render();}));
   const atFloor=adv.step<0&&(c.kcal+adv.step)<c.floor;
   if(atFloor)return el('div',{class:'card hl col g8'},el('span',{class:'kick',text:'Kalorien prüfen'}),el('p',{text:adv.why}),
-    el('p',{class:'sm mu',text:'Du bist schon nah an der Untergrenze von '+nf0.format(Math.round(c.floor))+' kcal. Weniger zu essen wäre nicht mehr gesund. Gehe stattdessen täglich etwa 2.000 Schritte mehr oder füge eine ruhige Cardio-Einheit pro Woche hinzu.'}),
+    el('p',{class:'sm mu',text:'Du bist schon nah an der Untergrenze von '+nf0.format(Math.round(c.floor))+' kcal. Weniger zu essen wäre nicht mehr gesund. Gehe stattdessen täglich etwa 2.000 Schritte mehr oder füge eine ruhige Cardio-Einheit pro Woche hinzu.'}),basis,
     btn('Verstanden','sm',()=>{S.adjAt=iso;persist();render();}));
   return el('div',{class:'card hl col g8'},el('span',{class:'kick',text:'Kalorien prüfen'}),el('p',{text:adv.why}),
-    el('p',{class:'sm mu',text:'Vorschlag: '+(adv.step>0?'+':'−')+Math.abs(adv.step)+' kcal pro Tag. Das sind '+nf0.format(round10(c.kcal+adv.step))+' kcal statt '+nf0.format(round10(c.kcal))+'.'}),
+    el('p',{class:'sm mu',text:'Vorschlag: '+(adv.step>0?'+':'−')+Math.abs(adv.step)+' kcal pro Tag. Das sind '+nf0.format(round10(c.kcal+adv.step))+' kcal statt '+nf0.format(round10(c.kcal))+'. Es ändert sich nur etwas, wenn du auf „Anpassen“ tippst.'}),
+    basis,note,
     el('div',{class:'row'},btn('Später','ghost sm',()=>{S.adjAt=iso;persist();render();}),btn('Anpassen','sm',()=>{nudgeKcal(adv.step);S.adjAt=iso;persist();toast('Kalorien angepasst');render();})));
 }
 
@@ -4502,7 +4617,9 @@ function weightChart(c){
   if(data.length<2)return el('p',{class:'sm mu',text:'Ab zwei Wiegungen erscheint hier dein Verlauf mit Prognose.'});
   const W=340,H=170,L=34,R=10,T=10,B=22;
   const xs=data.map(d=>dayNum(d.d)),x0=xs[0],xl=xs[xs.length-1];
-  const avg=data.map(d=>{const t=dayNum(d.d),w=data.filter(q=>dayNum(q.d)<=t&&t-dayNum(q.d)<=6);return w.reduce((a,q)=>a+q.kg,0)/w.length;});
+  /* Gleitender 7-Tage-Schnitt: nur wo mindestens 3 Wiegungen im Fenster liegen */
+  const avgN=data.map(d=>{const t=dayNum(d.d),w=data.filter(q=>dayNum(q.d)<=t&&t-dayNum(q.d)<=6);return [w.reduce((a,q)=>a+q.kg,0)/w.length,w.length];});
+  const avg=avgN.map(x=>x[0]);
   /* Prognose: Trend, sonst geplantes Tempo, 6 Wochen voraus */
   const tr=weightTrend(),f=forecast(c);
   let rate=null;
@@ -4536,8 +4653,13 @@ function weightChart(c){
   svg.appendChild(sv('text',{x:W-R,y:H-6,'text-anchor':'end'},ahead?'in 6 Wochen':fmtDate(data[data.length-1].d)));
   svg.appendChild(sv('path',{d:data.map((d,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(d.kg).toFixed(1)).join(' '),fill:'none',stroke:'var(--s4)','stroke-width':1.2}));
   data.forEach((d,i)=>svg.appendChild(sv('circle',{cx:X(xs[i]),cy:Y(d.kg),r:2.4,fill:'var(--mu)'})));
-  svg.appendChild(sv('path',{d:avg.map((v,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(v).toFixed(1)).join(' '),fill:'none',stroke:'var(--ac)','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'}));
-  return svg;
+  let dd='',on=false,haveAvg=false;
+  avgN.forEach((x,i)=>{if(x[1]>=3){dd+=(on?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(x[0]).toFixed(1)+' ';on=true;haveAvg=true;}else on=false;});
+  if(dd)svg.appendChild(sv('path',{d:dd,fill:'none',stroke:'var(--ac)','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  return el('div',{class:'col g6'},svg,el('div',{class:'wleg xs mu'},
+    el('span',{},el('i',{class:'pt'}),'Wiegung'),
+    haveAvg?el('span',{},el('i',{class:'ln'}),'7-Tage-Schnitt'):el('span',{text:'7-Tage-Schnitt ab 3 Wiegungen pro Woche'}),
+    ahead?el('span',{},el('i',{class:'pr'}),'Prognose'):null));
 }
 function progWeight(c){
   const root=el('div',{class:'col g16'}),tr=weightTrend();
@@ -4548,9 +4670,10 @@ function progWeight(c){
     tr&&many?el('div',{class:'stats'},
       el('div',{class:'stat'},el('b',{text:nf1.format(tr.latest)+' kg'}),el('span',{text:'Aktuell'})),
       el('div',{class:'stat'},el('b',{text:nf1.format(tr.avg7)+' kg'}),el('span',{text:'7-Tage-Schnitt'})),
-      el('div',{class:'stat ac'},el('b',{text:tr.slope==null?'–':(tr.slope>0?'+':'')+nf1.format(tr.slope)+' kg'}),el('span',{text:'Trend pro Woche'}))):null,
+      el('div',{class:'stat ac'},el('b',{text:tr.slope==null?'–':(tr.slope>=0.05?'+':'')+tf(tr.slope)+' kg'}),el('span',{text:'Trend pro Woche'}))):null,
     tr&&many&&tr.slope==null?el('p',{class:'xs mu',text:'Trend ab 4 Wiegungen über 10 Tage.'}):null,
-    tr&&tr.slope!=null&&c.mode==='defizit'?el('p',{class:'sm mu',text:'Plan: etwa −'+nf1.format(c.rate)+' kg pro Woche.'}):null));
+    tr&&tr.slope!=null&&c.mode==='defizit'?el('p',{class:'sm mu',text:'Plan: etwa −'+nf1.format(c.rate)+' kg pro Woche.'}):null,
+    many?el('p',{class:'xs mu',text:WEIGHT_NOTE}):null));
   put(root,adviceCard(c));
   if(c.adj)put(root,el('div',{class:'card tight row sp'},el('div',{class:'sm'},el('b',{text:'Deine Anpassung: '+(c.adj>0?'+':'−')+Math.abs(c.adj)+' kcal'}),el('div',{class:'mu',text:'Gegenüber der Grundberechnung.'})),el('button',{type:'button',class:'tbtn ac',onclick:()=>{S.adj=0;S.adjAt='';persist();render();}},'Zurücksetzen')));
   if(S.weights.length>1)put(root,el('div',{class:'col g8'},sec('Einträge'),el('div',{class:'card tight'},el('div',{class:'list'},S.weights.slice(-8).reverse().map(w=>
@@ -4651,8 +4774,8 @@ function exName(key){
   return CAT[key]?CAT[key][0]:key;
 }
 function trainCsv(){
-  const rows=[['Datum','Übung','Satz','kg','Wiederholungen','Gefühl']];
-  Object.keys(S.log||{}).forEach(k=>(S.log[k]||[]).forEach(e=>(e.sets||[]).forEach((x,i)=>rows.push([e.d,exName(k),i+1,String(x[0]).replace('.',','),x[1],FEEL[+e.f||0]||'']))));
+  const rows=[['Datum','Übung','Satz','kg','Wiederholungen','Reserve (Wdh.)','Hinweis']];
+  Object.keys(S.log||{}).forEach(k=>(S.log[k]||[]).forEach(e=>(e.sets||[]).forEach((x,i)=>rows.push([e.d,exName(k),i+1,String(x[0]).replace('.',','),x[1],x[2]!=null?(x[2]>=4?'4+':x[2]):'',[e.p?'Schmerz':'',e.t?'Technik unsauber':'',+e.f?FEEL[+e.f]:''].filter(Boolean).join(', ')]))));
   const body=rows.slice(1).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
   const w=(S.weights||[]).map(x=>[x.d,'Körpergewicht','',String(x.kg!=null?x.kg:x.w).replace('.',','),'','']);
   return [rows[0]].concat(body,w.length?[['']]:[],w).map(r=>r.map(csvCell).join(';')).join('\r\n');
@@ -4679,15 +4802,51 @@ async function exportData(kind){
     :'Speichern geht hier nicht. Öffne die App im Browser (Chrome), dann klappt der Download.';
   S.keepScroll=true;render();
 }
-function readBackup(txt){
-  let d=null;try{d=JSON.parse(String(txt||'').trim());}catch(e){return null;}
-  if(!d||typeof d!=='object'||!d.plan||!d.p||!Array.isArray(d.plan.tage))return null;
-  return d;
+/* Sicherung genau prüfen, bevor etwas überschrieben wird. Gibt {d} oder {err} zurück */
+function checkBackup(txt){
+  const t=String(txt==null?'':txt).replace(/^\ufeff/,'').trim();
+  if(!t)return {err:'Die Datei ist leer.'};
+  if(t.length>30e6)return {err:'Die Datei ist zu groß für eine Formplan-Sicherung.'};
+  if(t[0]!=='{')return {err:/^Datum;|^"?Datum/.test(t)?'Das ist die Trainingsliste (Tabelle), keine Sicherung. Zum Einlesen brauchst du die Datei aus „Daten sichern“.':'Das ist keine Formplan-Sicherung.'};
+  let d;try{d=JSON.parse(t);}catch(e){return {err:'Die Sicherung ist beschädigt oder unvollständig. Meist wurde sie nicht ganz kopiert oder heruntergeladen. Speichere sie neu und versuche es nochmal.'};}
+  if(!d||typeof d!=='object'||Array.isArray(d))return {err:'Das ist keine Formplan-Sicherung.'};
+  if(d.app&&d.app!=='formplan')return {err:'Diese Sicherung stammt von einer anderen App.'};
+  if(+d.v>3)return {err:'Die Sicherung stammt von einer neueren Formplan-Version. Aktualisiere zuerst die App.'};
+  if(!d.p||typeof d.p!=='object')return {err:'In der Sicherung fehlen deine Profildaten. Sie ist unvollständig.'};
+  if(!d.plan||!Array.isArray(d.plan.tage)||!d.plan.tage.length)return {err:'In der Sicherung fehlt der Trainingsplan. Sie ist unvollständig.'};
+  try{const n=normalize(JSON.parse(JSON.stringify(d.plan)));if(!n||!n.tage.length)throw 0;}catch(e){return {err:'Der Trainingsplan in der Sicherung ist beschädigt.'};}
+  for(const k of ['hist','weights']){if(d[k]!=null&&!Array.isArray(d[k]))return {err:'Die Sicherung ist beschädigt ('+k+').'};}
+  for(const k of ['log','eat','loads']){if(d[k]!=null&&(typeof d[k]!=='object'||Array.isArray(d[k])))return {err:'Die Sicherung ist beschädigt ('+k+').'};}
+  return {d};
+}
+function readBackup(txt){const r=checkBackup(txt);return r.d||null;}
+function backupInfo(d){
+  const n=(d.hist||[]).filter(h=>h&&h.type!=='cardio').length,w=(d.weights||[]).length,ex=Object.keys(d.log||{}).length,eat=Object.keys(d.eat||{}).length;
+  const parts=[n+(n===1?' Einheit':' Einheiten'),ex+(ex===1?' Übung mit Verlauf':' Übungen mit Verlauf'),w+(w===1?' Gewichtseintrag':' Gewichtseinträge'),eat+(eat===1?' Esstag':' Esstage')];
+  return (d.at?'Stand '+fmtDate(String(d.at).slice(0,10))+' · ':'')+parts.join(', ');
 }
 function takeBackup(d){
+  const ok=safeCopy('Vor dem Einlesen einer Sicherung');
   applySaved(d);S.ui.bkPending=null;S.ui.bkNote='';S.ui.bkPaste=false;S.ui.obx='';
   if(S.plan)S.view='main';
-  persist();toast('Sicherung übernommen');closeSheet();goTab('today');
+  persistNow();toast(ok?'Sicherung übernommen. Dein vorheriger Stand ist aufbewahrt.':'Sicherung übernommen');closeSheet();goTab('today');
+}
+/* Aufbewahrten Stand zurückholen; der jetzige Stand wird dabei selbst zur Kopie */
+function restorePrev(){
+  const p=prevCopy();if(!p)return;
+  let d=null;try{d=JSON.parse(p.raw);}catch(e){}
+  const r=d?checkBackup(p.raw):{err:'x'};
+  if(!r.d){toast('Der aufbewahrte Stand ist nicht lesbar.');return;}
+  safeCopy('Vor dem Zurückholen');
+  applySaved(r.d);S.ui.prevAsk=false;if(S.plan)S.view='main';
+  persistNow();toast('Stand vom '+fmtDate(String(p.at).slice(0,10))+' zurückgeholt');closeSheet();goTab('today');
+}
+function saveBroken(){
+  let raw=null;try{raw=localStorage.getItem('formplan_defekt');}catch(e){}
+  if(!raw){toast('Keine aufbewahrten Daten gefunden');return;}
+  (async()=>{let dl=null;try{dl=window.claude&&await withTimeout(window.claude.use('downloads'),4000);}catch(e){}
+    if(dl){try{await dl.save({filename:'formplan-alte-daten.json',data:raw});toast('Gespeichert');return;}catch(e){}}
+    const ok=await copyText(raw);toast(ok?'Alte Daten in die Zwischenablage kopiert':'Speichern ging nicht');})();
 }
 function backupBox(){
   const u=S.ui,pend=u.bkPending;
@@ -4696,14 +4855,14 @@ function backupBox(){
     const inp=el('input',{type:'file',accept:'.json,application/json,text/plain',class:'bk-file',style:'display:none'});
     inp.addEventListener('change',()=>{
       const f=inp.files&&inp.files[0];if(!f)return;
-      f.text().then(t=>{const d=readBackup(t);if(!d){u.bkNote='Das ist keine Formplan-Sicherung.';}else{u.bkPending=d;u.bkNote='';}S.keepScroll=true;render();});
+      if(f.size>30e6){u.bkNote='Die Datei ist zu groß für eine Formplan-Sicherung.';S.keepScroll=true;render();return;}
+      f.text().then(t=>{const r=checkBackup(t);if(!r.d){u.bkNote=r.err;}else{u.bkPending=r.d;u.bkNote='';}S.keepScroll=true;render();}).catch(()=>{u.bkNote='Die Datei konnte nicht gelesen werden.';S.keepScroll=true;render();});
     });
     document.body.appendChild(inp);inp.click();
   };
   if(pend){
-    const n=(pend.hist||[]).length,w=(pend.weights||[]).length;
     return el('div',{class:'card tight col g8'},el('b',{text:'Sicherung übernehmen?'}),
-      el('p',{class:'xs mu',text:(pend.at?'Stand '+fmtDate(String(pend.at).slice(0,10))+' · ':'')+n+(n===1?' Einheit, ':' Einheiten, ')+w+(w===1?' Gewichtseintrag':' Gewichtseinträge')+'. Deine jetzigen Daten werden ersetzt.'}),
+      el('p',{class:'xs mu',text:backupInfo(pend)+'. Deine jetzigen Daten werden ersetzt, vorher wird automatisch eine Kopie aufbewahrt.'}),
       el('div',{class:'row g8'},btn('Übernehmen','',()=>takeBackup(pend),{style:'flex:1'}),btn('Abbrechen','ghost',()=>{u.bkPending=null;S.keepScroll=true;render();},{style:'flex:1'})));
   }
   const ta=u.bkPaste?el('textarea',{class:'inp bk-ta',rows:3,placeholder:'Sicherung hier einfügen'}):null;
@@ -4712,8 +4871,22 @@ function backupBox(){
     el('div',{class:'row g8'},
       el('button',{type:'button',class:'tbtn ac',onclick:pick},'Sicherung laden'),
       el('button',{type:'button',class:'tbtn',onclick:()=>{u.bkPaste=!u.bkPaste;S.keepScroll=true;render();}},u.bkPaste?'Schließen':'Als Text einfügen')),
-    ta?el('div',{class:'col g8'},ta,btn('Prüfen','line',()=>{const d=readBackup(ta.value);if(!d){u.bkNote='Das ist keine Formplan-Sicherung.';}else{u.bkPending=d;u.bkNote='';u.bkPaste=false;}S.keepScroll=true;render();})):null,
-    u.bkNote?el('p',{class:'xs mu',text:u.bkNote}):el('p',{class:'xs mu',text:'Sicherung: alle deine Daten als Datei. Damit kannst du sie auf einem neuen Handy wieder einlesen.'}));
+    ta?el('div',{class:'col g8'},ta,btn('Prüfen','line',()=>{const r=checkBackup(ta.value);if(!r.d){u.bkNote=r.err;}else{u.bkPending=r.d;u.bkNote='';u.bkPaste=false;}S.keepScroll=true;render();})):null,
+    u.bkNote?el('p',{class:'xs bkerr',role:'alert',text:u.bkNote}):el('p',{class:'xs mu',text:'Sicherung: alle deine Daten als Datei. Damit kannst du sie auf einem neuen Handy wieder einlesen.'}),
+    prevRow(),brokenRow());
+}
+function prevRow(){
+  const p=prevCopy();if(!p)return null;
+  let when='';try{const t=new Date(p.at);when=t.toLocaleDateString('de-DE',{day:'numeric',month:'short'})+', '+t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';}catch(e){}
+  if(S.ui.prevAsk)return el('div',{class:'card tight col g8'},el('b',{text:'Stand von vorher zurückholen?'}),
+    el('p',{class:'xs mu',text:(p.why||'Kopie')+' · '+when+'. Dein jetziger Stand wird dabei selbst aufbewahrt.'}),
+    el('div',{class:'row g8'},btn('Zurückholen','',restorePrev,{style:'flex:1'}),btn('Abbrechen','ghost',()=>{S.ui.prevAsk=false;S.keepScroll=true;render();},{style:'flex:1'})));
+  return el('button',{type:'button',class:'tbtn',style:'align-self:flex-start',onclick:()=>{S.ui.prevAsk=true;S.keepScroll=true;render();}},'Stand von vorher zurückholen ('+(p.why||'Kopie')+')');
+}
+function brokenRow(){
+  let has=false;try{has=!!localStorage.getItem('formplan_defekt');}catch(e){}
+  if(!has)return null;
+  return el('div',{class:'note col g8'},el('span',{class:'sm',text:'Alte Daten konnten nicht gelesen werden. Eine Kopie ist aufbewahrt.'}),btn('Kopie als Datei speichern','ghost sm',saveBroken));
 }
 
 /* ===== Eigene App: KI-Schlüssel ===== */
@@ -4750,6 +4923,13 @@ function aiKeyBox(){
       st?el('p',{class:'xs'+(st==='ok'?' okc':' mu'),text:st==='ok'?'Verbunden. Die KI antwortet.':st}):null,
       has?el('div',{class:'row g8'},el('button',{type:'button',class:'tbtn ac',onclick:test},'Verbindung testen'),
         el('button',{type:'button',class:'tbtn',onclick:()=>{A.setKey('');u.aiSt='';S.keepScroll=true;render();}},'Schlüssel löschen')):null,
+      el('details',{class:'howd'},el('summary',{},'Wie sicher ist der Schlüssel?',ico('chev',14)),
+        el('ul',{class:'xs mu keyrisk'},
+          el('li',{text:'Er liegt nur im Speicher dieser App auf deinem Handy, nicht auf GitHub und nicht in der Sicherung.'}),
+          el('li',{text:'Wer dein entsperrtes Handy hat, könnte ihn auslesen und auf deine Kosten nutzen. Gib die App mit eingetragenem Schlüssel nicht weiter.'}),
+          el('li',{text:'Setz in der Anthropic-Konsole ein monatliches Ausgabenlimit. Ohne automatisches Aufladen kann nie mehr als dein Guthaben verbraucht werden.'}),
+          el('li',{text:'Handy verloren? Lösche den Schlüssel in der Konsole, dann ist er wertlos.'}),
+          el('li',{text:'Für eine öffentliche App (z. B. Play Store) darf kein Schlüssel in der App stecken. Dafür braucht es einen kleinen eigenen Server.'}))),
       el('hr',{class:'hr',style:'margin:2px 0'}),
       el('span',{class:'xs mu',text:'Modell'}),
       seg([{v:'best',t:'Beste Qualität'},{v:'fast',t:'Schnell und günstig'}],A.model(),v=>{A.setModel(v);S.keepScroll=true;render();})));
@@ -4827,18 +5007,6 @@ function weekStripSel(wk,sel){
   }));
 }
 const kgText=e=>{if(!hasKg(e))return '';const sg=suggest(e);return sg.kg>0?fmtKg(sg.kg)+' kg':'–';};
-function dayCard(di,label,cardios){
-  const day=S.plan.tage[di],L=day.uebungen,sets=L.reduce((a,e)=>a+e.saetze,0);
-  return el('div',{class:'card dc'},
-    el('button',{type:'button',class:'dch',onclick:()=>openWorkout(di)},
-      el('div',{class:'grow col g2'},el('span',{class:'kick',text:label+' · Einheit '+LET[di]}),el('span',{class:'dt',text:dayTitle(day)}),
-        el('span',{class:'xs mu',text:fmtDur(dayMin(day))+' · '+L.length+' Übungen · '+sets+' Sätze'})),
-      el('span',{class:'r'},ico('chev',16))),
-    el('div',{class:'exl'},L.map((e,ei)=>el('button',{type:'button',class:'exr2',onclick:()=>openSheet({type:'ex',di,ei})},
-      el('span',{class:'n',text:e.name.replace(/\s*\((Langhantel|Kurzhanteln?|Maschine|Kabel|breit|eng)\)$/i,'')}),el('span',{class:'sr num',text:e.saetze+'×'+String(e.wdh).replace(/\s/g,'')}),el('span',{class:'kg num',text:kgText(e)})))),
-    cardios&&cardios.length?el('p',{class:'xs mu',text:'Danach '+cardios.map(ci=>S.plan.cardio[ci].minuten+' Min '+S.plan.cardio[ci].art.replace(/\s*\(.*\)/,'')).join(', ')}):null,
-    btn([ico('play',15),'Training starten'],'',()=>startSession(di)));
-}
 /* Eine Zeile für die KI: Wunsch eintippen, der Coach setzt ihn um (mit Bestätigung) */
 function aiLine(ph,pre){
   const inp=el('input',{type:'text',placeholder:ph,enterkeyhint:'send','aria-label':ph,maxlength:'300'});
@@ -5702,6 +5870,12 @@ function liveScan(o,onCode,onShot,onFallback){
 const EAT_KEEP=31;
 function eatDay(iso){iso=iso||isoDate();return (S.eat&&Array.isArray(S.eat[iso]))?S.eat[iso]:[];}
 function eatVals(e){const m=e.por!=null?+e.por:(+e.g||0)/100,h=e.h||[0,0,0,0];return {kc:h[0]*m,p:h[1]*m,c:h[2]*m,f:h[3]*m};}
+/* Schnitt der letzten n Tage, nur über Tage mit Einträgen; gibt auch an, wie viele Tage fehlen */
+function eatAvg(n){
+  let kc=0,p=0,k=0;
+  for(let i=1;i<=n;i++){const d=new Date();d.setDate(d.getDate()-i);const t=eatSum(isoDate(d));if(t.n){kc+=t.kc;p+=t.p;k++;}}
+  return {days:k,of:n,kc:k?kc/k:0,p:k?p/k:0};
+}
 function eatSum(iso){const t={kc:0,p:0,c:0,f:0,n:0};eatDay(iso).forEach(e=>{const v=eatVals(e);t.kc+=v.kc;t.p+=v.p;t.c+=v.c;t.f+=v.f;t.n++;});return t;}
 function eatPut(e,edit){
   const iso=edit&&edit.iso?edit.iso:isoDate();
@@ -6197,7 +6371,7 @@ function eatCard(c){
       if(!yl.length&&!fv.length)return null;
       return el('div',{class:'qchips'},
         yl.length?el('button',{type:'button',class:'chip qc',onclick:()=>openSheet({type:'yday'})},'↻ Wie gestern'):null,
-        fv.map(f=>el('button',{type:'button',class:'chip qc','aria-label':f.n+' eintragen',onclick:()=>{eatAgain(f);S.keepScroll=true;render();toast('Eingetragen: '+f.n+' · '+nf0.format(eatVals(f).kc)+' kcal');}},'★ '+f.n.replace(/\s*\(.*\)$/,'').slice(0,18)+' · '+entryQty(f))));
+        fv.map(f=>el('button',{type:'button',class:'chip qc','aria-label':f.n+' eintragen',onclick:()=>{const k='_fv'+favKey(f);if(S.ui[k]&&Date.now()-S.ui[k]<1500)return;S.ui[k]=Date.now();eatAgain(f);S.keepScroll=true;render();toast('Eingetragen: '+f.n+' · '+nf0.format(eatVals(f).kc)+' kcal');}},'★ '+f.n.replace(/\s*\(.*\)$/,'').slice(0,18)+' · '+entryQty(f))));
     })(),
     list.length?el('div',{class:'list'},list.map((e,i)=>el('button',{type:'button',class:'li',onclick:()=>openAmount(descEntry(e),{edit:{iso,idx:i},q:e.q,g:e.g,por:e.por})},
       el('div',{class:'grow'},el('div',{class:'t',text:e.n}),el('div',{class:'d',text:entryQty(e)})),
@@ -6301,7 +6475,7 @@ function localAna(c){
   if(f.kind==='cut'&&f.date)fazit='Noch '+nf1.format(Math.max(0,f.nowW-f.toW))+' kg bis '+nf1.format(f.toW)+' kg, voraussichtlich '+fmtWhen(f.date)+'.';
   else if(f.kind==='gain')fazit='Ziel: +'+nf1.format(f.kg)+' kg Muskeln bis '+fmtWhen(f.date)+'.';
   else fazit='Du bist auf Kurs. Bleib bei deinem Plan.';
-  if(tr&&tr.slope!=null)pts.push('Trend: '+(tr.slope>0?'+':'')+nf1.format(tr.slope)+' kg pro Woche.');
+  if(tr&&tr.slope!=null)pts.push('Trend: '+(tr.slope>=0.05?'+':'')+tf(tr.slope)+' kg pro Woche.');
   else pts.push('Für einen Trend fehlen noch Wiegungen. 3 bis 4 pro Woche reichen.');
   pts.push('Training diese Woche: '+Math.min(ts.n,ts.goal)+' von '+ts.goal+' Einheiten.');
   if(es.n)pts.push('Ø '+nf0.format(Math.round(es.kc))+' kcal und '+nf0.format(Math.round(es.p))+' g Eiweiß an '+es.n+(es.n===1?' Tag':' Tagen')+'.');
@@ -6348,8 +6522,7 @@ function progOverview(c){
   put(root,goalScale(c,f),weightEntry(),gaugeRow(c));
   const many=S.weights.length>=2;
   put(root,el('div',{class:'card col g10'},
-    el('div',{class:'row sp'},el('span',{class:'kick',text:'Gewichtsverlauf'}),many?el('span',{class:'xs mu row',style:'gap:10px'},
-      el('span',{},el('i',{class:'lg dot'}),'Wiegung'),el('span',{},el('i',{class:'lg line'}),'Schnitt'),el('span',{},el('i',{class:'lg dash'}),'Prognose')):null),
+    el('div',{class:'row sp'},el('span',{class:'kick',text:'Gewichtsverlauf'}),many?el('span',{class:'xs mu',text:'letzte 10 Wochen'}):null),
     weightChart(c)));
   put(root,anaCard(c),statGrid(),adviceCard(c));
   if(c.adj)put(root,el('div',{class:'card tight row sp'},el('div',{class:'sm'},el('b',{text:'Deine Anpassung: '+(c.adj>0?'+':'−')+Math.abs(c.adj)+' kcal'})),el('button',{type:'button',class:'tbtn ac',onclick:()=>{S.adj=0;S.adjAt='';persist();render();}},'Zurücksetzen')));
@@ -6429,14 +6602,57 @@ function exCards(){
   return el('div',{class:'col g12'},order.filter(g=>groups[g]).map(g=>el('div',{class:'col g8'},
     el('span',{class:'kick grp',text:g}),
     groups[g].map(x=>{
-      const arr=S.log[x.k].filter(e=>e.sets&&e.sets.length).slice(-7),pts=arr.map(e=>({d:e.d,v:bestKg(e)}));
-      const dl=pts.length>1?pts[pts.length-1].v-pts[0].v:0;
+      const arr=S.log[x.k].filter(e=>e.sets&&e.sets.length).slice(-7);
+      const bw=arr.every(e=>bestKg(e)<=0),useE=!bw&&arr.every(e=>e.sets.some(q=>e1rm(q[0],q[1])));
+      const val=e=>bw?Math.max(...e.sets.map(q=>q[1])):useE?Math.round(Math.max(...e.sets.map(q=>e1rm(q[0],q[1])||0))*2)/2:bestKg(e);
+      const pts=arr.map(e=>({d:e.d,v:val(e)}));
+      const dl=pts.length>1?pts[pts.length-1].v-pts[0].v:0,u=bw?' Wdh.':' kg';
+      const reps=arr.flatMap(e=>e.sets.map(q=>q[1])),spread=reps.length?Math.max(...reps)-Math.min(...reps):0;
+      const pr=S.pr&&S.pr[x.k],prT=pr?(pr.w?'Rekord '+fmtKg(pr.w[0])+' kg × '+pr.w[1]:pr.r?'Rekord '+pr.r[0]+' Wdh.':''):'';
       return el('button',{type:'button',class:'card exst',onclick:()=>{if(x.ex){const L=S.plan.tage;for(let di=0;di<L.length;di++){const ei=L[di].uebungen.indexOf(x.ex);if(ei>=0){openSheet({type:'ex',di,ei});return;}}}}},
         el('div',{class:'row sp',style:'align-items:flex-start'},
-          el('div',{class:'col g2 grow'},el('b',{class:'nm',text:x.nm}),el('span',{class:'xs mu',text:'Letzte '+pts.length+(pts.length===1?' Training':' Trainings')+' · bestes Gewicht'})),
-          el('span',{class:'dlt num '+(dl>0.05?'up':dl<-0.05?'dn':''),text:(dl>0.05?'+':dl<-0.05?'−':'±')+fmtKg(Math.abs(dl))+' kg'})),
-        lineChart(pts));
+          el('div',{class:'col g2 grow'},el('b',{class:'nm',text:x.nm}),el('span',{class:'xs mu',text:'Letzte '+pts.length+(pts.length===1?' Training':' Trainings')+' · '+(bw?'meiste Wiederholungen':useE?'geschätztes Maximum für 1 Wdh.':'bestes Gewicht')})),
+          el('span',{class:'dlt num '+(dl>0.05?'up':dl<-0.05?'dn':''),text:(dl>0.05?'+':dl<-0.05?'−':'±')+fmtKg(Math.abs(dl))+u})),
+        lineChart(pts),
+        prT||spread>6?el('div',{class:'row sp xs mu'},el('span',{text:prT}),el('span',{text:useE&&spread>6?'Wdh. schwanken stark, Schätzung ungenau':''})):null);
     }))));
+}
+/* Persönliche Rekorde: neueste zuerst */
+function prCard(){
+  const keys=Object.keys(S.pr||{}).filter(k=>S.pr[k]&&(S.pr[k].w||S.pr[k].r));
+  const head=el('div',{class:'row sp'},el('span',{class:'kick',text:'🏆 Persönliche Rekorde'}),el('span',{class:'xs mu',text:keys.length?keys.length+(keys.length===1?' Übung':' Übungen'):''}));
+  if(!keys.length)return el('div',{class:'card col g6'},head,el('p',{class:'sm mu',text:'Noch keine Rekorde. Sie entstehen von selbst, sobald du Sätze einträgst.'}));
+  const nm=k=>{const ex=planEx(k),c=cat(k);return ex?ex.name:(c?c[0]:k);};
+  const dt=p=>p.w?p.w[2]:p.r?p.r[1]:'';
+  keys.sort((a,b)=>dt(S.pr[b])<dt(S.pr[a])?-1:1);
+  const row=k=>{const p=S.pr[k];return el('div',{class:'li prl'},
+    el('div',{class:'grow'},el('div',{class:'t sm',text:nm(k).replace(/\s*\(.*\)$/,'')}),el('div',{class:'d',text:(p.e?'geschätzt max. '+fmtKg(Math.round(p.e[0]*2)/2)+' kg · ':'')+(dt(p)?fmtDate(dt(p)):'')})),
+    el('b',{class:'num',text:p.w?fmtKg(p.w[0])+' kg × '+p.w[1]:p.r[0]+' Wdh.'}));};
+  return el('div',{class:'card col g6'},head,
+    el('div',{class:'list'},keys.slice(0,5).map(row)),
+    keys.length>5?el('details',{class:'howd'},el('summary',{},'Alle Rekorde ('+keys.length+')',ico('chev',14)),el('div',{class:'list'},keys.slice(5).map(row))):null,
+    el('p',{class:'xs mu',text:'„Geschätzt max.“ ist eine Schätzung für 1 Wiederholung (Formel nach Epley, nur aus Sätzen bis 12 Wdh.). Kein Testergebnis.'}));
+}
+/* Harte Sätze je Muskelgruppe: diese Woche und Schnitt der 4 Wochen davor */
+function volCard(){
+  const lv=S.p.level==='beginner'?[8,14]:S.p.level==='advanced'?[12,22]:[10,20];
+  const G=['Brust','Rücken','Beine','Schultern','Arme','Bauch'],cur={},past={},w0=weekKey(isoDate());
+  let any=false;
+  Object.keys(S.log||{}).forEach(k=>{
+    const ex=planEx(k),c=cat(k),g=STAT_GROUP(ex?ex.muskel:(c?c[1]:''));
+    (S.log[k]||[]).forEach(e=>{const n=(e.sets||[]).length;if(!n)return;const dw=w0-weekKey(e.d);
+      if(dw===0){cur[g]=(cur[g]||0)+n;any=true;}else if(dw>=7&&dw<=28&&dw%7===0){past[g]=(past[g]||0)+n;any=true;}});
+  });
+  const head=el('div',{class:'row sp'},el('span',{class:'kick',text:'Sätze je Muskel pro Woche'}),el('span',{class:'xs mu',text:'Ziel '+lv[0]+'–'+lv[1]}));
+  if(!any)return el('div',{class:'card col g6'},head,el('p',{class:'sm mu',text:'Noch keine Sätze in den letzten 5 Wochen erfasst. Nach deinem nächsten Training siehst du hier, wie viel jeder Muskel bekommt.'}));
+  const mx=Math.max(lv[1]+4,...G.map(g=>cur[g]||0),...G.map(g=>(past[g]||0)/4));
+  const X=v=>Math.min(100,v/mx*100);
+  return el('div',{class:'card col g8'},head,
+    el('div',{class:'vols'},G.map(g=>{const v=cur[g]||0,a=(past[g]||0)/4;
+      return el('div',{class:'vrow'},el('span',{class:'vn',text:g}),
+        el('div',{class:'vbar'},el('i',{class:'band',style:'left:'+X(lv[0])+'%;width:'+(X(lv[1])-X(lv[0]))+'%'}),el('i',{class:'cur'+(v>=lv[0]?' ok':''),style:'width:'+X(v)+'%'}),a>0?el('i',{class:'avg',style:'left:'+X(a)+'%'}):null),
+        el('span',{class:'vv num',text:String(v)}));})),
+    el('p',{class:'xs mu',text:'Balken = diese Woche, Strich = Schnitt der 4 Wochen davor, helles Feld = empfohlener Bereich. Gezählt werden eingetragene Arbeitssätze, jede Übung beim Hauptmuskel.'}));
 }
 function progTrain(c){
   const root=el('div',{class:'col g12'});
@@ -6452,8 +6668,9 @@ function progTrain(c){
         el('div',{class:'list'},rows.slice(0,6).map(row)),
         rows.length>6?el('details',{class:'howd'},el('summary',{},'Alle anzeigen ('+rows.length+')',ico('chev',14)),el('div',{class:'list'},rows.slice(6).map(row))):null);})():
       el('p',{class:'sm mu',style:'padding:0 2px',text:'Noch keine Einheit. Nach deinem ersten Training steht hier jede Einheit mit Haken.'})));
+  put(root,prCard(),volCard());
   const ex=exCards();
-  if(ex)put(root,ex);
+  put(root,ex?el('div',{class:'col g8'},el('span',{class:'kick grp',text:'Entwicklung je Übung'}),ex):el('div',{class:'card'},el('p',{class:'sm mu',text:'Sobald du Sätze einträgst, siehst du hier für jede Übung, wie sich deine Kraft entwickelt.'})));
   return root;
 }
 /* ===== Ernährung: Kalorien pro Tag, Eiweiß, Tage im Ziel ===== */
@@ -6475,6 +6692,14 @@ function progFood(c){
   const pw=Math.round(clamp(avgP/Math.max(1,c.prot),0,1.3)*100);
   put(root,el('div',{class:'card col g8'},el('div',{class:'row sp'},el('span',{class:'kick',text:'Eiweiß im Schnitt'}),el('b',{class:'num sm',text:logged.length?nf0.format(Math.round(avgP))+' / '+nf0.format(c.prot)+' g':'–'})),
     el('div',{class:'bar big'},el('i',{style:'width:'+Math.min(100,pw)+'%'}))));
+  const a2=eatAvg(14),a4=eatAvg(28),tr=weightTrend();
+  const row=(l,a)=>el('div',{class:'li'},el('div',{class:'grow'},el('div',{class:'t sm',text:l}),el('div',{class:'d',text:a.days?a.days+' von '+a.of+' Tagen eingetragen'+(a.days<a.of?', leere Tage zählen nicht mit':''):'keine Einträge'})),
+    el('b',{class:'num sm',text:a.days?nf0.format(round10(a.kc))+' kcal':'–'}));
+  put(root,el('div',{class:'card col g8'},el('div',{class:'row sp'},el('span',{class:'kick',text:'Mehrere Wochen'}),el('span',{class:'xs mu',text:'Ziel '+nf0.format(goal)+' kcal'})),
+    el('div',{class:'list'},row('Schnitt 2 Wochen',a2),row('Schnitt 4 Wochen',a4),
+      el('div',{class:'li'},el('div',{class:'grow'},el('div',{class:'t sm',text:'Gewichtstrend'}),el('div',{class:'d',text:tr&&tr.slope!=null?'aus '+tr.n+' Wiegungen über '+tr.span+' Tage':'ab 4 Wiegungen über 10 Tage'})),
+        el('b',{class:'num sm',text:tr&&tr.slope!=null?(tr.slope>=0.05?'+':'')+tf(tr.slope)+' kg/Woche':'–'}))),
+    el('p',{class:'xs mu',text:'Einzelne Tage schwanken durch Wasser und Salz stark. Aussagekräftig ist erst der Schnitt über mehrere Wochen. '+WEIGHT_NOTE})));
   if(!logged.length)put(root,el('div',{class:'card col g8'},el('p',{class:'sm mu',text:'Trag dein Essen ein oder scanne es, dann siehst du hier, wie gut du dein Ziel triffst.'}),btn([ico('plus',15),'Essen eintragen'],'ghost sm',()=>{goTab('food');setTimeout(()=>openAdd('eat'),50);})));
   return root;
 }
@@ -6572,11 +6797,14 @@ function beginSession(){
 }
 function setDone(){
   const s=S.sess;if(!s||s.state!=='work')return;
+  /* Schutz vor Doppeltipp: wer auf „Weiter“ zweimal tippt, trifft sonst gleich „Satz fertig“ */
+  if(s._workAt&&Date.now()-s._workAt<450)return;
   try{sndUnlock();}catch(e){diag('snd',e&&e.message);}
   const c=cur(),last=s.i===s.seq.length-1;
   if(!c.it.wu){
     try{
-      logSet(exKey(c.ex),c.ex.saetze,s.kg>0?s.kg:0,Math.max(1,s.reps||1));
+      const pr=logSet(exKey(c.ex),c.ex.saetze,s.kg>0?s.kg:0,Math.max(1,s.reps||1));
+      if(pr)setTimeout(()=>toast('🏆 Neuer Rekord: '+c.ex.name.replace(/\s*\(.*\)$/,'')+' · '+pr),350);
       if(s.kg>0)S.loads[exKey(c.ex)]={kg:s.kg,d:isoDate()};
       s.nDone=(s.nDone||0)+1;
     }catch(e){diag('log',e&&e.stack?e.stack.slice(0,180):e);}
@@ -6597,7 +6825,7 @@ function skipWarm(){
 }
 function endRest(sound){
   const s=S.sess;if(!s||s.state!=='rest')return;
-  s.state='work';
+  s.state='work';s._workAt=Date.now();
   if(sound){
     sndEnd();
     const c=cur();speak('Weiter. '+(c.isNew?c.ex.name+', ':'')+itemLabel(c));
@@ -6631,12 +6859,18 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&S.sess){tickSession();if(S.sess.iv&&!S.sess.wake&&S.sess.state!=='done')lockScreen(S.sess);}
 });
 
-/* Nach der letzten Serie einer Übung: Wie schwer war's? */
-function feelRow(ex){
-  const key=exKey(ex),arr=S.log[key],e=arr&&arr.length?arr[arr.length-1]:null;
-  if(!e||e.d!==isoDate())return null;
-  return el('div',{class:'feel'},el('span',{class:'xs mu',text:'Wie schwer war '+ex.name.replace(/\s*\(.*\)$/,'')+'?'}),
-    el('div',{class:'fseg'},[1,2,3].map(v=>el('button',{type:'button','aria-pressed':String(+e.f===v),onclick:()=>{rateEx(key,v);S.keepScroll=true;render();}},FEEL[v].replace('am ','Am ').replace(/^./,x=>x.toUpperCase())))));
+/* Nach jedem Arbeitssatz: Wie viele saubere Wiederholungen wären noch gegangen? Dazu Schmerz und Technik */
+function rirRow(ex,si){
+  const key=exKey(ex),e=todayEntry(key);
+  if(!e||!e.sets.length)return null;
+  if(si==null||!e.sets[si])si=e.sets.length-1;
+  const cur=e.sets[si][2],re=()=>{S.keepScroll=true;render();};
+  const flag=(f,t)=>el('button',{type:'button',class:'chip fl'+(e[f]?' on':''),'aria-pressed':String(!!e[f]),onclick:()=>{setFlag(key,f,!e[f]);re();}},t);
+  return el('div',{class:'feel'},
+    el('span',{class:'xs mu',text:'Satz '+(si+1)+' · '+ex.name.replace(/\s*\(.*\)$/,'')+': Wie viele saubere Wdh. wären noch gegangen?'}),
+    el('div',{class:'fseg rseg',role:'group','aria-label':'Wiederholungen in Reserve'},[0,1,2,3,4].map(v=>el('button',{type:'button','aria-pressed':String(cur===v),'aria-label':rirTxt(v)+' in Reserve',onclick:()=>{setRir(key,si,v);re();}},v===4?'4+':String(v)))),
+    el('div',{class:'row g8 wrap'},flag('p','Schmerz'),flag('t','Technik unsauber')),
+    e.p?el('p',{class:'xs',style:'color:var(--badc)',text:'Bei Schmerzen: Gewicht runter oder Übung tauschen. Die App steigert hier nicht.'}):null);
 }
 /* Zähler mit Plus und Minus. Gewicht springt in den Schritten, die zur Übung passen (Stange 2,5 kg, Kurzhantel 1 oder 2 kg, Gerät 2,5 oder 5 kg). */
 function stepper(id,val,unit,onMinus,onPlus,labels){
@@ -6722,9 +6956,8 @@ function viewSession(){
         sv('svg',{viewBox:'0 0 200 200','aria-hidden':'true'},sv('circle',{class:'bgc',cx:100,cy:100,r:88}),
           (()=>{const k=sv('circle',{class:'fg',id:'rest-ring',cx:100,cy:100,r:88});k.style.strokeDasharray=String(C);k.style.strokeDashoffset=String(C*(1-clamp(rem/s.total,0,1)));return k;})()),
         el('div',{class:'n num',id:'rest-n',text:String(rem)}))));
-    let pj=s.i-1;while(pj>=0&&s.seq[pj].wu)pj--;
-    const pv=s.seq[pj],pex=pv?S.plan.tage[s.di].uebungen[pv.ei]:null;
-    if(pex&&pv.s===pex.saetze-1)put(root,feelRow(pex));
+    const pv=s.seq[s.i-1],pex=pv&&!pv.wu?S.plan.tage[s.di].uebungen[pv.ei]:null;
+    if(pex)put(root,rirRow(pex,pv.s));
     const nm=exMedia(c.ex,{small:true,name:true,tag:c.isNew?'Neue Übung':'Gleiche Übung'});
     const weighted=c.L[0]!=='bw'&&c.L[0]!=='tm';
     let nextTxt;
@@ -6776,7 +7009,7 @@ function viewDone(day){
   return el('div',{class:'col g16'},
     el('div',{class:'top'},el('span'),el('span')),
     el('div',{class:'col g12',style:'align-items:flex-start'},el('div',{class:'doneic'},ico('check',30)),el('h1',{class:'t',text:xmOn()?'Geschafft 🎄':'Geschafft 🎉'}),el('p',{class:'sub',text:day.titel})),
-    (()=>{const lw=s.seq.filter(x=>!x.wu).pop(),le=lw?day.uebungen[lw.ei]:null;return le?feelRow(le):null;})(),
+    (()=>{const lw=s.seq.filter(x=>!x.wu).pop(),le=lw?day.uebungen[lw.ei]:null;return le?rirRow(le,lw.s):null;})(),
     el('div',{class:'card col g12'},el('span',{class:'kick',text:'⏱️ Trainingszeit'}),el('div',{class:'big num'},mmss(dur),el('small',{text:'Min'})),
       el('div',{class:'stats',style:'grid-template-columns:1fr 1fr'},el('div',{class:'stat'},el('b',{text:String(day.uebungen.length)}),el('span',{text:'Übungen'})),el('div',{class:'stat'},el('b',{text:String(s.nDone)}),el('span',{text:'Sätze'})))),
     el('div',{class:'card col g8'},el('span',{class:'kick',text:'Nächstes Mal'}),
