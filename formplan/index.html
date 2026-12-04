@@ -946,6 +946,7 @@ h1.t.up{text-transform:uppercase;letter-spacing:.02em;font-size:24px;font-weight
 
 /* ===== Weihnachtsdeko (Dezember) ===== */
 #app[class*="t-"] .pg.xm{position:relative;isolation:isolate;padding-top:calc(22px + env(safe-area-inset-top,0px))}
+#app[class*="t-"] .pg.xm.nolights{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 .xlights{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 2px);height:30px;pointer-events:none;z-index:2}
 .xwire{position:absolute;inset:0;width:100%;height:30px;overflow:visible}
 .xwire path{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.2}
@@ -953,12 +954,12 @@ h1.t.up{text-transform:uppercase;letter-spacing:.02em;font-size:24px;font-weight
 .xlights i{position:absolute;width:7px;height:10px;margin-left:-3.5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--bc);box-shadow:0 0 6px 1px var(--bc),0 0 14px 2px color-mix(in srgb,var(--bc) 45%,transparent);animation:xtw 2.6s ease-in-out infinite}
 .xlights i::before{content:"";position:absolute;left:1.5px;top:-3px;width:4px;height:3.5px;border-radius:1px;background:#6b6b6b}
 @keyframes xtw{0%,100%{opacity:1;filter:brightness(1.15)}45%{opacity:.45;filter:brightness(.7);box-shadow:0 0 2px 0 var(--bc)}}
-.xsnow{position:absolute;left:0;right:0;top:0;height:360px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
-.xsnow i{position:absolute;top:-8px;border-radius:50%;background:#fff;animation:xfall linear infinite}
-[data-theme=creme] .xsnow i{background:#9b9282}
+.xsnow,.evp{position:absolute;left:0;right:0;top:0;height:360px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.xsnow i,.evp i{position:absolute;top:-8px;border-radius:50%;background:#fff;animation:xfall linear infinite}
+[data-theme=creme] .xsnow i,[data-theme=creme] .evp.snow i{background:#9b9282}
 @keyframes xfall{0%{transform:translate3d(0,-10px,0)}25%{transform:translate3d(6px,85px,0)}50%{transform:translate3d(-4px,180px,0)}75%{transform:translate3d(5px,270px,0)}100%{transform:translate3d(0,370px,0)}}
 .pg.xm .brand i{position:relative;overflow:visible}
-.pg.xm .brand i::after{content:"";position:absolute;left:-6px;top:-12px;width:24px;height:19px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath d='M6 26 C10 12 20 3 31 5 C36 6 39 10 40 15 L35 17 C33 13 30 12 27 13 C22 15 20 21 19 26 Z' fill='%23e2333a'/%3E%3Cpath d='M27 13 C30 12 33 13 35 17 L40 15' fill='none' stroke='%23b51f27' stroke-width='1.5'/%3E%3Crect x='3' y='23' width='24' height='8' rx='4' fill='%23f6f1e8'/%3E%3Ccircle cx='39' cy='17' r='4.2' fill='%23f6f1e8'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-12deg);pointer-events:none}
+.pg.lg-hat .brand i::after{content:"";position:absolute;left:-6px;top:-12px;width:24px;height:19px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath d='M6 26 C10 12 20 3 31 5 C36 6 39 10 40 15 L35 17 C33 13 30 12 27 13 C22 15 20 21 19 26 Z' fill='%23e2333a'/%3E%3Cpath d='M27 13 C30 12 33 13 35 17 L40 15' fill='none' stroke='%23b51f27' stroke-width='1.5'/%3E%3Crect x='3' y='23' width='24' height='8' rx='4' fill='%23f6f1e8'/%3E%3Ccircle cx='39' cy='17' r='4.2' fill='%23f6f1e8'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-12deg);pointer-events:none}
 .xadv{position:relative;overflow:hidden;border-color:rgba(255,207,77,.35);background:linear-gradient(135deg,rgba(226,51,58,.16),rgba(31,140,80,.12) 70%),var(--s1)}
 .xadv.xclosed{display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:var(--tx);font:inherit}
 .xdoor{width:54px;height:58px;border-radius:12px;flex:none;display:grid;place-items:center;background:linear-gradient(160deg,#c62a33,#8f1b22);border:1.5px solid rgba(255,207,77,.75);box-shadow:inset 0 0 0 3px rgba(0,0,0,.12);position:relative}
@@ -978,6 +979,60 @@ h1.t.up{text-transform:uppercase;letter-spacing:.02em;font-size:24px;font-weight
 .xstat b{font-size:22px;font-weight:800}
 .xstat span{font-size:11.5px;color:var(--mu)}
 @media (prefers-reduced-motion:reduce){.xlights i{animation:none}}
+
+/* ===== Events übers Jahr ===== */
+.pg.lg-party .brand i::after,.pg.lg-pumpkin .brand i::after,.pg.lg-heart .brand i::after,.pg.lg-egg .brand i::after,.pg.lg-sun .brand i::after{content:"";position:absolute;pointer-events:none;background:no-repeat center/contain}
+.pg.lg-party .brand i::after{left:-3px;top:-15px;width:18px;height:20px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M15 2 L26 30 H4 Z' fill='%235ea8ff'/%3E%3Cpath d='M9 17 L21 17 M7 23 L23 23' stroke='%23ffcf4d' stroke-width='2.4'/%3E%3Cpath d='M12 10 L18 10' stroke='%23ff5a5a' stroke-width='2.4'/%3E%3Ccircle cx='15' cy='3' r='3' fill='%23ff7ac6'/%3E%3C/svg%3E");transform:rotate(-14deg)}
+.pg.lg-pumpkin .brand i,.pg.lg-heart .brand i,.pg.lg-egg .brand i,.pg.lg-sun .brand i{background:transparent!important;box-shadow:none!important}
+.pg.lg-pumpkin .brand i::after{left:-4px;top:-5px;width:22px;height:21px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 30'%3E%3Cpath d='M16 6c2-4 5-5 6-4-2 1-3 3-3 5' fill='%234c8a3a'/%3E%3Cellipse cx='10' cy='18' rx='8' ry='10' fill='%23e8761b'/%3E%3Cellipse cx='22' cy='18' rx='8' ry='10' fill='%23e8761b'/%3E%3Cellipse cx='16' cy='18' rx='7' ry='11' fill='%23ff8a1f'/%3E%3Cpath d='M10 15l3 3h-6zM22 15l3 3h-6z' fill='%232a1400'/%3E%3Cpath d='M9 22q7 5 14 0l-2 2-2-1-3 2-3-2-2 1z' fill='%232a1400'/%3E%3C/svg%3E")}
+.pg.lg-heart .brand i::after{left:-2px;top:-2px;width:18px;height:17px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14Z' fill='%23ff3d6e'/%3E%3C/svg%3E");animation:evbeat 1.4s ease-in-out infinite}
+.pg.lg-egg .brand i::after{left:0;top:-4px;width:15px;height:19px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 1C6 1 2 11 2 18a10 10 0 0 0 20 0C22 11 18 1 12 1Z' fill='%23ffd36b'/%3E%3Cpath d='M3.2 15.5c3-2 5.5 2 8.8 0s5.8-2 8.8 0' fill='none' stroke='%23ff8fa3' stroke-width='2.4'/%3E%3C/svg%3E")}
+.pg.lg-sun .brand i::after{left:-5px;top:-5px;width:24px;height:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cg stroke='%23ffcf4d' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M15 1v4M15 25v4M1 15h4M25 15h4M5 5l3 3M22 22l3 3M5 25l3-3M22 8l3-3'/%3E%3C/g%3E%3Ccircle cx='15' cy='15' r='7' fill='%23ffcf4d'/%3E%3C/svg%3E");animation:evspin 12s linear infinite}
+@keyframes evbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+@keyframes evspin{to{transform:rotate(360deg)}}
+.evp.conf i{width:6px;height:9px;border-radius:1.5px;background:var(--c);animation-name:evconf}
+@keyframes evconf{0%{transform:translate3d(0,-10px,0) rotate(0)}50%{transform:translate3d(10px,180px,0) rotate(220deg)}100%{transform:translate3d(-6px,370px,0) rotate(420deg)}}
+.evp.petal i{width:9px;height:6px;border-radius:60% 40% 60% 40%;background:var(--c);animation-name:evconf}
+.evp.heart i,.evp.sun i,.evp.balloon i{top:auto;bottom:-20px;animation-name:evrise}
+.evp.heart i{width:auto;height:auto;background:none;border-radius:0}
+.evp.heart i::before{content:"♥";color:var(--c);font-size:15px;line-height:1}
+.evp.sun i{background:#fff1b8;box-shadow:0 0 8px 2px rgba(255,214,107,.6)}
+.evp.balloon i{width:16px;height:20px;border-radius:50% 50% 48% 48%/55% 55% 45% 45%;background:var(--c)}
+.evp.balloon i::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:18px;background:rgba(255,255,255,.4)}
+@keyframes evrise{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(8px,-190px,0)}100%{transform:translate3d(-4px,-390px,0)}}
+.evp.bat{height:260px}
+.evp.bat i{left:-40px!important;width:30px;height:14px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 18'%3E%3Cpath d='M20 6c1-3 2-4 2-4l1 3c2-1 5-1 8 1 2 2 5 2 8 1-2 3-4 6-8 6-1-2-3-3-5-2-1 2-3 4-6 6-3-2-5-4-6-6-2-1-4 0-5 2-4 0-6-3-8-6 3 1 6 1 8-1 3-2 6-2 8-1l1-3s1 1 2 4z' fill='%231a1020'/%3E%3C/svg%3E") no-repeat center/contain;animation-name:evfly;opacity:.85!important}
+[data-theme=creme] .evp.bat i{filter:none}
+@keyframes evfly{0%{transform:translate3d(0,0,0) scaleY(1)}10%{transform:translate3d(10vw,-8px,0) scaleY(.6)}20%{transform:translate3d(20vw,4px,0) scaleY(1)}30%{transform:translate3d(30vw,-6px,0) scaleY(.6)}40%{transform:translate3d(40vw,6px,0) scaleY(1)}50%{transform:translate3d(50vw,-4px,0) scaleY(.6)}60%{transform:translate3d(60vw,5px,0) scaleY(1)}70%{transform:translate3d(70vw,-7px,0) scaleY(.6)}80%{transform:translate3d(80vw,3px,0) scaleY(1)}100%{transform:translate3d(115vw,-5px,0) scaleY(.6)}}
+.evweb{position:absolute;right:0;top:calc(env(safe-area-inset-top,0px));width:120px;height:120px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='rgba%28255%2C255%2C255%2C.22%29' stroke-width='.8'%3E%3Cpath d='M100 0L40 100M100 0L0 60M100 0L70 100M100 0L0 25M100 0L0 90'/%3E%3Cpath d='M88 0Q90 10 100 12M74 0Q78 22 100 26M58 0Q64 34 100 42M42 0Q50 48 100 60M26 0Q36 62 100 80'/%3E%3C/svg%3E") no-repeat right top/contain;pointer-events:none;z-index:-1}
+/* Halloween: Lila und Orange überall */
+#app.ev-halloween{--st:#ff8a1f;--str:147,82,246;--ac:#ff8a1f;--ac-soft:rgba(255,138,31,.16);--ac-ink:#1c0a00}
+#app.ev-halloween .tbi{background:rgba(147,82,246,.24)}
+/* Valentinstag: rosa Akzent */
+#app.ev-valentin{--str:255,61,110}
+/* Ostereier */
+.evegg{position:absolute;z-index:3;width:24px;height:30px;padding:0;border:0;background:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));transform:rotate(-14deg);animation:evwob 3.2s ease-in-out infinite}
+.evegg svg{width:100%;height:100%;display:block}
+.evegg.got{animation:evgot .45s ease-out forwards}
+@keyframes evwob{0%,86%,100%{transform:rotate(-14deg)}90%{transform:rotate(6deg)}95%{transform:rotate(-20deg)}}
+@keyframes evgot{to{transform:scale(1.8) rotate(10deg);opacity:0}}
+.eggrow{display:flex;gap:10px;font-size:18px}
+.eggrow span{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:var(--s3);color:var(--dim)}
+.eggrow span.ok{background:rgba(255,211,107,.18)}
+/* Event-Karten */
+.ev-c-jan{border-color:rgba(255,207,77,.4);background:linear-gradient(135deg,rgba(255,207,77,.16),rgba(94,168,255,.10) 70%),var(--s1)}
+.ev-c-karneval{border-color:rgba(255,122,198,.4);background:linear-gradient(135deg,rgba(255,90,90,.16),rgba(255,207,77,.12) 40%,rgba(94,168,255,.12) 75%),var(--s1)}
+.ev-c-valentin{border-color:rgba(255,61,110,.45);background:linear-gradient(135deg,rgba(255,61,110,.2),rgba(255,163,184,.08) 70%),var(--s1)}
+.ev-c-ostern{border-color:rgba(255,211,107,.45);background:linear-gradient(135deg,rgba(155,231,168,.16),rgba(255,211,107,.14) 60%,rgba(214,179,255,.12)),var(--s1)}
+.ev-c-sommer{border-color:rgba(255,207,77,.5);background:linear-gradient(135deg,rgba(255,207,77,.22),rgba(255,138,31,.10) 70%),var(--s1)}
+.ev-c-halloween{border-color:rgba(255,138,31,.45);background:linear-gradient(135deg,rgba(147,82,246,.26),rgba(255,138,31,.14) 70%),var(--s1)}
+.ev-c-bday{border-color:rgba(94,168,255,.45);background:linear-gradient(135deg,rgba(255,122,198,.18),rgba(94,168,255,.14) 70%),var(--s1)}
+.xadv .bar i{background:var(--st)}
+/* Konfetti-Regen bei Abzeichen */
+#evburst{position:fixed;inset:0;z-index:400;pointer-events:none;overflow:hidden}
+#evburst i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:evdrop linear forwards}
+@keyframes evdrop{0%{transform:translate3d(0,0,0) rotate(0)}100%{transform:translate3d(30px,105vh,0) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.evegg,.pg.lg-heart .brand i::after,.pg.lg-sun .brand i::after{animation:none}}
 
 </style>
 </head>
@@ -1229,11 +1284,11 @@ const S={
   view:'boot',step:0,tab:'today',fieldErr:'',err:'',bfErr:'',navy:null,
   p:{goal:'both',def:'def',sex:'',age:'',h:'',w:'',bf:'',bfSrc:'',level:'beginner',place:'gym',days:3,dayset:[0,2,4],mins:60,note:'',waist:'',neck:'',hip:'',
      act:'mixed',diet:'all',avoid:'',snd:'sanft',vol:'laut',vib:false,voice:false,ticks:false,sndVer:2,
-     kcalCustom:'',kcalFrom:'',protCustom:'',prep:true,warm:true,goalT:null,bfA:null,theme:'',themeV:2,media:'',intro:true,wmap:null,planStale:false,split:'auto',xmas:true},
+     kcalCustom:'',kcalFrom:'',protCustom:'',prep:true,warm:true,goalT:null,bfA:null,theme:'',themeV:2,media:'',intro:true,wmap:null,planStale:false,split:'auto',xmas:true,events:true,bday:''},
   plan:null,src:'ai',
   weights:[],hist:[],loads:{},log:{},pin:{},adj:0,adjAt:'',
   food:{recipes:null,src:'builtin',mine:[],ing:{},fav:[]},shop:{},eat:{},
-  coach:{msgs:[],busy:false},xm:{o:{},d:{}},
+  coach:{msgs:[],busy:false},xm:{o:{},d:{}},ev:{d:{},b:{},egg:{}},
   ui:{selDay:-1,selD:-1,wd:-1,openDay:0,openWd:-1,openBatch:null,tgt:null,openEx:null,foodDay:-1,openMeal:null,measure:false,foodView:'plan',progView:'weight'},
   meter:null,ctrl:null,sess:null,sheet:null,busy:{}
 };
@@ -1260,7 +1315,7 @@ function snapData(s){
   return d&&d.plan?d:null;
 }
 function snapshot(){
-  return JSON.parse(JSON.stringify({v:3,p:S.p,plan:S.plan,src:S.src,weights:S.weights,hist:S.hist.slice(-200),loads:S.loads,log:S.log,pin:S.pin,tip:S.tip||null,diag:(S.diag||[]).slice(-25),adj:S.adj,adjAt:S.adjAt,food:S.food,shop:S.shop,eat:S.eat||{},ana:S.ana||null,coach:S.coach.msgs.slice(-16),ts:Date.now(),xm:S.xm}));
+  return JSON.parse(JSON.stringify({v:3,p:S.p,plan:S.plan,src:S.src,weights:S.weights,hist:S.hist.slice(-200),loads:S.loads,log:S.log,pin:S.pin,tip:S.tip||null,diag:(S.diag||[]).slice(-25),adj:S.adj,adjAt:S.adjAt,food:S.food,shop:S.shop,eat:S.eat||{},ana:S.ana||null,coach:S.coach.msgs.slice(-16),ts:Date.now(),xm:S.xm,ev:S.ev}));
 }
 let persistTimer=null;
 function persist(){
@@ -1303,6 +1358,8 @@ function applySaved(d){
   S.eat={};if(d.eat&&typeof d.eat==='object')Object.keys(d.eat).forEach(k=>{const a=d.eat[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(a))S.eat[k]=a.filter(e=>e&&typeof e.n==='string'&&Array.isArray(e.h)&&e.h.length===4&&e.h.every(x=>isFinite(+x))).slice(0,80);});
   if(Array.isArray(d.coach))S.coach.msgs=d.coach.filter(m=>m&&m.t);
   S.xm={o:{},d:{}};if(d.xm&&typeof d.xm==='object'){['o','d'].forEach(k=>{const v=d.xm[k];if(v&&typeof v==='object')Object.keys(v).forEach(n=>{if(+n>=1&&+n<=24)S.xm[k][+n]=1;});});}
+  S.ev={d:{},b:{},egg:{}};if(d.ev&&typeof d.ev==='object'){['d','b'].forEach(k=>{const v=d.ev[k];if(v&&typeof v==='object')Object.keys(v).slice(0,400).forEach(n=>{if(/^[a-z]+-\d{4}/.test(n))S.ev[k][n]=1;});});if(d.ev.egg&&typeof d.ev.egg==='object')Object.keys(d.ev.egg).forEach(y=>{const v=d.ev.egg[y];if(/^\d{4}$/.test(y)&&v&&typeof v==='object'){S.ev.egg[y]={};Object.keys(v).forEach(t=>{if(EGG_TABS.indexOf(t)>=0)S.ev.egg[y][t]=1;});}});}
+  if(typeof S.p.bday!=='string'||!/^(\d{1,2}\.\d{1,2}\.)?$/.test(S.p.bday))S.p.bday='';
   S.ana=d.ana&&d.ana.r&&typeof d.ana.r.fazit==='string'?{d:String(d.ana.d||''),k:typeof d.ana.k==='string'?d.ana.k:'',r:{fazit:d.ana.r.fazit.slice(0,240),punkte:Array.isArray(d.ana.r.punkte)?d.ana.r.punkte.filter(x=>typeof x==='string').slice(0,3):[],schritt:typeof d.ana.r.schritt==='string'?d.ana.r.schritt:''}}:null;
   if(S.p.wmap!=null&&!(Array.isArray(S.p.wmap)&&S.p.wmap.length===7))S.p.wmap=null;
   try{ensureBfAnchor();}catch(e){}
@@ -3280,6 +3337,7 @@ function coachContext(){
   ].filter(Boolean);
   if(S.plan){
     const wk=buildWeek(S.plan,p);
+    {const ek=evMain();if(ek)lines.push('Aktuelles Event in der App: '+EV_NAME[ek]+' (darfst du locker erwähnen).');}
     lines.push('Aufteilung: '+(p.split&&p.split!=='auto'?(SPLITS_OPT.find(o=>o.v===p.split)||{}).t+' ('+splitText(p.split,kraftTage(p))+')':'automatisch, von der KI gewählt')+'.');
     lines.push('Wochenplan (Kraft): '+wk.filter(d=>d.kraft>=0).map(d=>WD[d.wd]+' = Tag '+(d.kraft+1)).join(', ')+(wmapOn(p)?' (von der Person selbst festgelegt)':'')+'.');
     S.plan.tage.forEach((d,i)=>lines.push('Tag '+(i+1)+' ('+(wk.filter(x=>x.kraft===i).map(x=>WD[x.wd]).join(', ')||'an keinem Wochentag')+') '+d.titel+': '+d.uebungen.map((e,j)=>(j+1)+') '+e.name+' '+e.saetze+'x'+e.wdh+', Pause '+e.pause+' s').join('; ')));
@@ -4715,12 +4773,11 @@ SHEETS.settings=sh=>{
       el('hr',{class:'hr',style:'margin:0'}),
       togRow('Aufwärmsätze','Die App sagt dir, mit wie viel kg du aufwärmst.',p.warm!==false,()=>{p.warm=p.warm===false;persist();render();}),
       el('hr',{class:'hr',style:'margin:0'}),
-      xmSeason()?togRow('Weihnachtsdeko','Lichterkette, leiser Schnee und Adventskalender bis Silvester.',S.p.xmas!==false,()=>{S.p.xmas=S.p.xmas===false;persist();render();}):null,
-      xmSeason()?el('hr',{class:'hr',style:'margin:0'}):null,
       togRow('Jahreszeiten-Effekt','Kurz auf der Heute-Seite beim Öffnen: Schnee im Winter, Nebel im Oktober, Feiertage extra.',p.intro!==false,()=>{p.intro=p.intro===false;persist();render();}),
       el('button',{type:'button',class:'tbtn ac',style:'align-self:flex-start',onclick:()=>{closeSheet();goTab('today');setTimeout(()=>showIntro(true),400);}},'Effekt ansehen'),
       el('hr',{class:'hr',style:'margin:0'}),
       togRow('Vibration','Zusätzlich zum Ton. Nur auf Handys, die es erlauben.',p.vib,()=>{p.vib=!p.vib;persist();if(p.vib){try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}}render();})),
+    evSettings(),
     el('div',{class:'col g8'},el('span',{class:'kick',text:'Ernährung'}),
       seg([{v:'all',t:'Alles'},{v:'veg',t:'Vegetarisch'},{v:'vegan',t:'Vegan'}],p.diet,v=>{p.diet=v;persist();render();}),
       tfld('Mag ich nicht oder vertrage ich nicht','avoid','z. B. Fisch, Nüsse, Laktose')),
@@ -6802,8 +6859,9 @@ function showIntro(force,dt){
   window.addEventListener('resize',size,{once:true});
 }
 
-/* ===== Weihnachtsdeko: 1. bis 31. Dezember, Neujahr nur Lichter =====
-   Lichterkette oben, leiser Schnee hinter dem Inhalt, Mütze auf dem Logo, Adventskalender mit Mini-Challenges. */
+/* ===== Events übers Jahr: starten und enden von selbst =====
+   Neujahr, Karneval, Valentinstag, Ostern (Eiersuche), Sommer-Countdown, Halloween, Advent/Silvester, Geburtstag.
+   Jedes Event: Deko (Partikel, Lichterkette, Logo), eine Karte auf "Heute", Abzeichen. */
 const XM_TASKS=[
   '20 Kniebeugen direkt nach dem Aufstehen',
   'Trink heute 2 Liter Wasser',
@@ -6830,42 +6888,173 @@ const XM_TASKS=[
   '3 × 10 Superman für den Rücken',
   'Heiligabend: genießen und ein Spaziergang mit der Familie'
 ];
-function xmDate(){return window.__xmDate?new Date(window.__xmDate):new Date();}
-function xmSeason(){const d=xmDate(),m=d.getMonth()+1;return m===12||(m===1&&d.getDate()===1);}
-function xmOn(){return xmSeason()&&S.p.xmas!==false;}
+const EV_TASKS={
+  karneval:['Weiberfastnacht: 3 × 20 Hampelmänner, so bunt wie möglich','Freitag: 10 Minuten tanzen, egal wo','Samstag: 3 × 15 Kniebeugen mit Armkreisen','Sonntag: Kamelle-Sprints, 5 × 20 Sekunden schnell auf der Stelle','Rosenmontag: 50 Hampelmänner über den Tag verteilt','Veilchendienstag: 20 Minuten Spaziergang zum Ausklingen'],
+  valentin:['Partner-Workout: Kniebeugen Rücken an Rücken 3 × 12, Liegestütze mit Abklatschen 3 × 8, Unterarmstütz mit High-Five 3 × 30 s'],
+  halloween:['Zombie-Kniebeugen: 3 × 15, langsam runter, explosiv hoch','Mumien-Unterarmstütz: 3 × 40 Sekunden, ganz steif','Vampir-Ausfallschritte: 3 × 10 je Bein','Geister-Sprints: 6 × 15 Sekunden auf der Stelle','Werwolf-Liegestütze: 3 × so viele wie möglich','Hexen-Besen-Rudern: 3 × 12 Rudern mit Handtuch oder Band','Halloween: 13 Burpees, für jeden Kürbis einen'],
+};
+const EV_NAME={xmas:'Advent und Silvester',jan:'Neujahrs-Challenge',karneval:'Karneval',valentin:'Valentinstag',ostern:'Ostereier-Suche',sommer:'Sommer-Countdown',halloween:'Halloween',bday:'Geburtstag'};
+const EV_BADGE={jan:'🏆 Neujahrs-Held',karneval:'🎭 Jeck des Jahres',valentin:'❤️ Team-Player',ostern:'🥚 Eier-Profi',sommer:'☀️ Sommer-Starter',halloween:'🎃 Spooky-Survivor',xmas:'🎄 Advents-Champion'};
+const EGG_TABS=['today','plan','food','prog','coach'];
+function xmDate(){const o=window.__evDate||window.__xmDate;return o?new Date(o):new Date();}
+const evOn=()=>S.p.events!==false&&S.p.xmas!==false;
+const dayT=(y,m,d)=>new Date(y,m-1,d).getTime();
+function evActive(d){
+  d=d||xmDate();
+  const y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate(),t=dayT(y,m,day);
+  const es=easterSunday(y),E=n=>new Date(es.getFullYear(),es.getMonth(),es.getDate()+n).getTime();
+  const out=[];
+  const bd=String(S.p.bday||'').match(/^(\d{1,2})\.(\d{1,2})\.?$/);
+  if(bd&&+bd[1]===day&&+bd[2]===m)out.push('bday');
+  if(m===12||(m===1&&day===1))out.push('xmas');
+  if(m===1)out.push('jan');
+  if(t>=E(-52)&&t<=E(-47))out.push('karneval');
+  if(m===2&&(day===13||day===14))out.push('valentin');
+  if(t>=E(-2)&&t<=E(1))out.push('ostern');
+  if(m===6&&day<=21)out.push('sommer');
+  if(m===10&&day>=25)out.push('halloween');
+  return out;
+}
+function evNext(d){
+  d=d||xmDate();
+  for(let i=1;i<370;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i),a=evActive(x).filter(k=>k!=='bday'&&evActive(new Date(x.getFullYear(),x.getMonth(),x.getDate()-1)).indexOf(k)<0);if(a.length)return {k:a[0],days:i};}
+  return null;
+}
+function xmSeason(){return true;}
+function xmOn(){return evOn()&&evActive().indexOf('xmas')>=0;}
+function evMain(){if(!evOn())return null;const a=evActive();return a[0]||null;}
 const xmPhase=(dur,off)=>'-'+(((Date.now()/1000)+off)%dur).toFixed(2)+'s';
-/* Lichterkette: drei Bögen über die volle Breite, Birnchen funkeln nacheinander */
-function xmLights(){
-  const n=13,sw=3,cols=['#ff5a5a','#ffcf4d','#3ddc84','#5ea8ff'];
+function evStore(){S.ev=S.ev||{d:{},b:{},egg:{}};S.ev.d=S.ev.d||{};S.ev.b=S.ev.b||{};S.ev.egg=S.ev.egg||{};return S.ev;}
+function evBadge(k){const E=evStore(),y=xmDate().getFullYear(),key=k+'-'+(k==='xmas'&&xmDate().getMonth()===0?y-1:y);if(E.b[key])return false;E.b[key]=1;persist();evBurst();toast('Abzeichen: '+EV_BADGE[k]);return true;}
+/* Konfetti-Regen über den ganzen Bildschirm, kurz */
+function evBurst(){
+  if(REDUCE||document.getElementById('evburst'))return;
+  const box=el('div',{id:'evburst','aria-hidden':'true'}),cols=['#ff5a5a','#ffcf4d','#3ddc84','#5ea8ff','#ff7ac6','#a98bff'];
+  for(let i=0;i<60;i++)box.appendChild(el('i',{style:'left:'+((i*37)%100)+'%;background:'+cols[i%6]+';animation-delay:'+((i%12)*0.06).toFixed(2)+'s;animation-duration:'+(1.6+(i%5)*0.25).toFixed(2)+'s'}));
+  document.body.appendChild(box);setTimeout(()=>box.remove(),3200);
+}
+/* Lichterkette: drei Bögen, Birnchen funkeln nacheinander */
+function xmLights(cols){
+  const n=13,sw=3;cols=cols||['#ff5a5a','#ffcf4d','#3ddc84','#5ea8ff'];
   const yAt=x=>3+11*Math.sin(Math.PI*((x*sw)%1));
   let d='';for(let i=0;i<=90;i++){const x=i/90;d+=(i?'L':'M')+(x*100).toFixed(2)+' '+yAt(x).toFixed(2)+' ';}
-  const wire=sv('svg',{class:'xwire',viewBox:'0 0 100 30',preserveAspectRatio:'none','aria-hidden':'true'},sv('path',{d,'vector-effect':'non-scaling-stroke'}));
-  const box=el('div',{class:'xlights','aria-hidden':'true'},wire);
-  for(let i=0;i<n;i++){
-    const x=(i+0.5)/n,c=cols[i%4];
-    const b=el('i',{style:'left:'+(x*100).toFixed(2)+'%;top:'+(yAt(x)+1).toFixed(1)+'px;--bc:'+c+';animation-delay:'+xmPhase(2.6,i*0.7)});
-    box.appendChild(b);
+  const box=el('div',{class:'xlights','aria-hidden':'true'},sv('svg',{class:'xwire',viewBox:'0 0 100 30',preserveAspectRatio:'none','aria-hidden':'true'},sv('path',{d,'vector-effect':'non-scaling-stroke'})));
+  for(let i=0;i<n;i++){const x=(i+0.5)/n;box.appendChild(el('i',{style:'left:'+(x*100).toFixed(2)+'%;top:'+(yAt(x)+1).toFixed(1)+'px;--bc:'+cols[i%cols.length]+';animation-delay:'+xmPhase(2.6,i*0.7)}));}
+  return box;
+}
+/* Teilchen hinter dem Inhalt: Schnee, Konfetti, Herzen, Blüten, Sonnenfunken, Fledermäuse, Ballons */
+function evParticles(kind){
+  const box=el('div',{class:'evp '+kind,'aria-hidden':'true'});
+  const N={snow:18,conf:22,heart:12,petal:14,sun:16,bat:5,balloon:7}[kind]||14;
+  const cols={conf:['#ff5a5a','#ffcf4d','#3ddc84','#5ea8ff','#ff7ac6','#a98bff'],petal:['#f6c6cf','#fbe3e6','#f2a9b8'],balloon:['#ff5a5a','#ffcf4d','#5ea8ff','#3ddc84','#ff7ac6'],heart:['#ff6b8b','#ff3d6e','#ffa3b8']}[kind];
+  for(let i=0;i<N;i++){
+    const r=((i*37)%17)/17,dur=(kind==='bat'?9:kind==='balloon'?11:8)+((i*53)%7),sz=2+((i*29)%4)*0.8;
+    const st='left:'+(((i*61)%100)+r*2).toFixed(1)+'%;animation-duration:'+dur+'s;animation-delay:'+xmPhase(dur,i*1.9)+';opacity:'+(0.4+r*0.5).toFixed(2)+(cols?';--c:'+cols[i%cols.length]:'')+(kind==='snow'||kind==='sun'?';width:'+sz+'px;height:'+sz+'px':'')+(kind==='bat'?';top:'+(20+((i*47)%160))+'px':'');
+    box.appendChild(el('i',{style:st}));
   }
   return box;
 }
-/* Schnee hinter dem Inhalt, gleichmäßig weiterlaufend auch nach dem Neuzeichnen */
-function xmSnow(){
-  const box=el('div',{class:'xsnow','aria-hidden':'true'});
-  for(let i=0;i<18;i++){
-    const r=((i*37)%17)/17,dur=8+((i*53)%7),sz=2+((i*29)%4)*0.8;
-    box.appendChild(el('i',{style:'left:'+(((i*61)%100)+r*2).toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px;opacity:'+(0.35+r*0.5).toFixed(2)+';animation-duration:'+dur+'s;animation-delay:'+xmPhase(dur,i*1.9)}));
-  }
-  return box;
+const EV_DECO={
+  xmas:{p:'snow',lights:['#ff5a5a','#ffcf4d','#3ddc84','#5ea8ff'],logo:'hat'},
+  jan:{p:'snow',logo:''},
+  karneval:{p:'conf',lights:['#ff5a5a','#ffcf4d','#3ddc84','#5ea8ff','#ff7ac6'],logo:'party'},
+  valentin:{p:'heart',logo:'heart'},
+  ostern:{p:'petal',logo:'egg'},
+  sommer:{p:'sun',logo:'sun'},
+  halloween:{p:'bat',lights:['#ff8a1f','#a855f7','#ff8a1f','#7bd88f'],logo:'pumpkin'},
+  bday:{p:'balloon',logo:'party'}
+};
+/* Deko für den Kopf einer Seite */
+function xmDeco(root){
+  const k=evMain();if(!k)return root;
+  const D=EV_DECO[k];
+  root.classList.add('xm','ev-'+k);
+  try{app.classList.add('ev-'+k);}catch(e){}
+  if(D.logo)root.classList.add('lg-'+D.logo);
+  if(!REDUCE)root.insertBefore(evParticles(D.p),root.firstChild);
+  if(D.lights)root.insertBefore(xmLights(D.lights),root.firstChild);
+  else root.classList.add('nolights');
+  if(evActive().indexOf('ostern')>=0)evEgg(root);
+  if(k==='halloween')root.insertBefore(el('div',{class:'evweb','aria-hidden':'true'}),root.firstChild);
+  return root;
 }
-/* Adventskalender und Jahresendspurt auf der Heute-Seite */
-function xmCard(){
-  if(!xmOn())return null;
-  const d=xmDate(),m=d.getMonth()+1,day=d.getDate();
+/* Ostereier: in jedem Tab eins, versteckt am Rand */
+const EGG_POS={today:'top:228px;right:4px',plan:'top:112px;left:46%',food:'top:96px;right:84px',prog:'top:64px;right:150px',coach:'top:122px;right:10px'};
+const EGG_COL={today:['#ffd36b','#ff8fa3'],plan:['#8fd3ff','#ffffff'],food:['#9be7a8','#ffe066'],prog:['#d6b3ff','#ffd36b'],coach:['#ffb38f','#8fd3ff']};
+function evEgg(root){
+  const t=S.tab,y=xmDate().getFullYear(),E=evStore();E.egg[y]=E.egg[y]||{};
+  if(E.egg[y][t]||EGG_TABS.indexOf(t)<0)return;
+  const c=EGG_COL[t];
+  const egg=el('button',{type:'button',class:'evegg',style:EGG_POS[t],'aria-label':'Osterei gefunden',onclick:ev=>{
+    ev.stopPropagation();E.egg[y][t]=1;persist();
+    const n=Object.keys(E.egg[y]).length;
+    egg.classList.add('got');setTimeout(()=>{S.keepScroll=true;render();},450);
+    if(n>=5)evBadge('ostern');else toast('🥚 Ei '+n+' von 5 gefunden');
+  }},sv('svg',{viewBox:'0 0 24 30','aria-hidden':'true'},
+    sv('path',{d:'M12 1C6 1 2 11 2 18a10 10 0 0 0 20 0C22 11 18 1 12 1Z',fill:c[0]}),
+    sv('path',{d:'M3.2 15.5c3-2 5.5 2 8.8 0s5.8-2 8.8 0',fill:'none',stroke:c[1],'stroke-width':'2.2'}),
+    sv('path',{d:'M2.8 21c3-2 5.5 2 9.2 0s6-2 9.2 0',fill:'none',stroke:c[1],'stroke-width':'1.6','stroke-dasharray':'2 2'})));
+  root.appendChild(egg);
+}
+/* Karten auf der Heute-Seite */
+function evDots(n,on,now){return el('div',{class:'xdots',style:'grid-template-columns:repeat('+Math.min(12,n)+',1fr)'},Array.from({length:n},(_,i)=>el('i',{class:(on(i)?'ok':'')+(i===now?' now':'')})));}
+function evTaskCard(k,idx,title,kick){
+  const E=evStore(),iso=isoDate(xmDate()),key=k+'-'+iso,done=!!E.d[key],tasks=EV_TASKS[k];
+  const all=Object.keys(E.d).filter(x=>x.indexOf(k+'-'+xmDate().getFullYear())===0).length;
+  return el('div',{class:'card xadv ev-c-'+k+' col g10'},
+    el('div',{class:'row sp'},el('span',{class:'kick',text:kick}),el('span',{class:'xs mu',text:all+(tasks.length>1?' von '+tasks.length+' geschafft':' geschafft')})),
+    title?el('span',{class:'xs mu',text:title}):null,
+    el('b',{class:'xtask',text:tasks[Math.min(idx,tasks.length-1)]}),
+    done?el('div',{class:'xok'},ico('check',15),'Geschafft, stark!'):btn('Erledigt','sm',()=>{E.d[key]=1;persist();const n=all+1;if(n>=Math.min(3,tasks.length))evBadge(k);else toast('Stark! 💪');S.keepScroll=true;render();}),
+    tasks.length>1?evDots(tasks.length,i=>{const dd=new Date(xmDate());dd.setDate(dd.getDate()-idx+i);return !!E.d[k+'-'+isoDate(dd)];},idx):null);
+}
+const kraftIn=pref=>S.hist.filter(h=>h.type!=='cardio'&&String(h.d).indexOf(pref)===0).length;
+function evCards(){
+  if(!evOn())return null;
+  const a=evActive(),d=xmDate(),y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate(),out=[];
+  const es=easterSunday(y),dd=n=>Math.round((dayT(y,m,day)-new Date(es.getFullYear(),es.getMonth(),es.getDate()+n).getTime())/864e5);
+  if(a.indexOf('bday')>=0)out.push(el('div',{class:'card xadv ev-c-bday col g8'},el('span',{class:'kick',text:'🎂 Dein Tag'}),el('b',{class:'xtask',text:'Alles Gute zum Geburtstag!'}),el('span',{class:'sm mu',text:'Heute zählt jede Wiederholung doppelt. Gönn dir was Gutes, du hast es dir verdient.'})));
+  if(a.indexOf('xmas')>=0&&m===12)out.push(xmCardDec());
+  if(a.indexOf('jan')>=0){
+    const n=kraftIn(y+'-01'),goal=12,E=evStore();
+    if(n>=goal&&!E.b['jan-'+y])setTimeout(()=>evBadge('jan'),300);
+    out.push(el('div',{class:'card xadv ev-c-jan col g10'},
+      el('div',{class:'row sp'},el('span',{class:'kick',text:day===1?'🎆 Frohes neues Jahr '+y:'🏆 Neujahrs-Challenge'}),el('span',{class:'xs mu',text:'bis 31. Januar'})),
+      el('b',{class:'xtask',text:n>=goal?'Geschafft: '+n+' Einheiten im Januar!':'12 Einheiten im Januar'}),
+      el('div',{class:'bar'},el('i',{style:'width:'+Math.min(100,Math.round(n/goal*100))+'%'})),
+      el('span',{class:'xs mu',text:n>=goal?'Abzeichen '+EV_BADGE.jan+' verdient.':n+' von '+goal+' · noch '+(goal-n)+' bis zum Abzeichen'+(day===1?' · Letztes Jahr: '+kraftIn(String(y-1))+' Einheiten':'')})));
+  }
+  if(a.indexOf('karneval')>=0)out.push(evTaskCard('karneval',dd(-52),'Helau und Alaaf!','🎭 Karnevals-Challenge'));
+  if(a.indexOf('valentin')>=0)out.push(evTaskCard('valentin',0,'Zu zweit macht es mehr Spaß','❤️ Valentins-Workout'));
+  if(a.indexOf('ostern')>=0){
+    const E=evStore(),f=E.egg[y]||{},n=Object.keys(f).length;
+    out.push(el('div',{class:'card xadv ev-c-ostern col g10'},
+      el('div',{class:'row sp'},el('span',{class:'kick',text:'🐣 Ostereier-Suche'}),el('span',{class:'xs mu',text:'bis Ostermontag'})),
+      el('b',{class:'xtask',text:n>=5?'Alle 5 Eier gefunden!':n+' von 5 Eiern gefunden'}),
+      el('span',{class:'xs mu',text:n>=5?'Abzeichen '+EV_BADGE.ostern+' verdient. Frohe Ostern!':'In jedem Tab ist ein Ei versteckt. Schau genau hin und tipp es an.'}),
+      el('div',{class:'eggrow'},EGG_TABS.map(t=>el('span',{class:f[t]?'ok':'',text:f[t]?'🥚':'·'})))));
+  }
+  if(a.indexOf('sommer')>=0){
+    const left=Math.round((dayT(y,6,21)-dayT(y,m,day))/864e5);
+    const mon=new Date(y,m-1,day-((d.getDay()+6)%7)),wk=S.hist.filter(h=>String(h.d)>=isoDate(mon)).length;
+    if(wk>=4)setTimeout(()=>evBadge('sommer'),300);
+    out.push(el('div',{class:'card xadv ev-c-sommer col g10'},
+      el('div',{class:'row sp'},el('span',{class:'kick',text:'☀️ Sommer-Countdown'}),el('span',{class:'xs mu',text:left>0?'noch '+left+(left===1?' Tag':' Tage'):'heute!'})),
+      el('b',{class:'xtask',text:left>0?'Wochen-Challenge: 3 Einheiten und 1 × Cardio':'Sommeranfang! Genieß die Sonne 🌞'}),
+      el('div',{class:'bar'},el('i',{style:'width:'+Math.min(100,wk*25)+'%'})),
+      el('span',{class:'xs mu',text:Math.min(wk,4)+' von 4 diese Woche'+(wk>=4?' · Ziel erreicht!':'')})));
+  }
+  if(a.indexOf('halloween')>=0)out.push(evTaskCard('halloween',day-25,'Trau dich, wenn du kannst','🎃 Spooky-Workout'));
+  return out.length?out:null;
+}
+/* Advent und Silvester (Dezember) */
+function xmCardDec(){
+  const d=xmDate(),day=d.getDate(),y=d.getFullYear();
   S.xm=S.xm||{o:{},d:{}};
   const X=S.xm,re=()=>{persist();S.keepScroll=true;render();};
   const doneN=Object.keys(X.d).length;
-  const dots=el('div',{class:'xdots','aria-label':doneN+' von 24 Türchen geschafft'},XM_TASKS.map((_,i)=>el('i',{class:(X.d[i+1]?'ok':X.o[i+1]?'op':'')+(m===12&&i+1===day?' now':'')})));
-  if(m===12&&day<=24){
+  const dots=el('div',{class:'xdots','aria-label':doneN+' von 24 Türchen geschafft'},XM_TASKS.map((_,i)=>el('i',{class:(X.d[i+1]?'ok':X.o[i+1]?'op':'')+(i+1===day?' now':'')})));
+  if(day<=24){
     const open=!!X.o[day],done=!!X.d[day];
     if(!open)return el('button',{type:'button',class:'card xadv xclosed',onclick:()=>{X.o[day]=1;re();}},
       el('div',{class:'xdoor'},el('span',{text:String(day)})),
@@ -6874,29 +7063,32 @@ function xmCard(){
     return el('div',{class:'card xadv col g10'},
       el('div',{class:'row sp'},el('span',{class:'kick',text:'🎄 Türchen '+day}),el('span',{class:'xs mu',text:doneN+' von 24 geschafft'})),
       el('b',{class:'xtask',text:XM_TASKS[day-1]}),
-      done?el('div',{class:'xok'},ico('check',15),'Geschafft, stark!'):btn('Erledigt','sm',()=>{X.d[day]=1;re();toast('Türchen '+day+' geschafft 🎄');}),
+      done?el('div',{class:'xok'},ico('check',15),'Geschafft, stark!'):btn('Erledigt','sm',()=>{X.d[day]=1;if(doneN+1>=20)evBadge('xmas');else toast('Türchen '+day+' geschafft 🎄');re();}),
       dots);
   }
-  const nextY=d.getFullYear()+(m===12?1:0);
-  const left=m===12?Math.ceil((new Date(nextY,0,1)-new Date(d.getFullYear(),11,day))/864e5):0;
-  const decT=S.hist.filter(h=>h.type!=='cardio'&&String(h.d).slice(0,7)===d.getFullYear()+'-12').length;
-  const yT=S.hist.filter(h=>h.type!=='cardio'&&String(h.d).slice(0,4)===String(m===12?d.getFullYear():d.getFullYear()-1)).length;
-  const title=m===1?'Frohes neues Jahr '+d.getFullYear()+' 🎆':day===31?'Guten Rutsch nach '+nextY+' 🎆':day<=26?'Frohe Weihnachten 🎄':'Noch '+left+(left===1?' Tag':' Tage')+' bis '+nextY;
+  const left=Math.ceil((new Date(y+1,0,1)-new Date(y,11,day))/864e5);
+  const title=day===31?'Guten Rutsch nach '+(y+1)+' 🎆':day<=26?'Frohe Weihnachten 🎄':'Noch '+left+(left===1?' Tag':' Tage')+' bis '+(y+1);
   return el('div',{class:'card xadv col g10'},
-    el('span',{class:'kick',text:m===1?'✨ Neues Jahr':'✨ Jahresendspurt'}),
+    el('span',{class:'kick',text:'✨ Jahresendspurt'}),
     el('b',{class:'xtask',text:title}),
     el('div',{class:'xstat'},
-      el('div',{},el('b',{class:'num',text:String(m===1?yT:decT)}),el('span',{text:m===1?'Einheiten im letzten Jahr':'Einheiten im Dezember'})),
+      el('div',{},el('b',{class:'num',text:String(kraftIn(y+'-12'))}),el('span',{text:'Einheiten im Dezember'})),
       el('div',{},el('b',{class:'num',text:doneN+'/24'}),el('span',{text:'Türchen geschafft'}))),
-    m===12?dots:null);
+    dots);
 }
-/* Deko-Elemente für den Kopf einer Seite */
-function xmDeco(root){
-  if(!xmOn())return root;
-  root.classList.add('xm');
-  if(!REDUCE)root.insertBefore(xmSnow(),root.firstChild);
-  root.insertBefore(xmLights(),root.firstChild);
-  return root;
+function xmCard(){const c=evCards();return c?el('div',{class:'col g12'},c):null;}
+/* Einstellungen: Events an/aus, Geburtstag, nächstes Event, Abzeichen */
+function evSettings(){
+  const E=evStore(),nx=evNext(),bad=Object.keys(E.b).map(k=>EV_BADGE[k.replace(/-\d+$/,'')]).filter(Boolean);
+  const inp=el('input',{type:'text',inputmode:'numeric',id:'f-bday',placeholder:'TT.MM.',maxlength:'6','aria-label':'Geburtstag, Tag und Monat'});
+  inp.value=S.p.bday||'';
+  inp.addEventListener('change',()=>{const v=inp.value.trim(),mm=v.match(/^(\d{1,2})\.(\d{1,2})\.?$/);if(!v){S.p.bday='';persist();toast('Geburtstag entfernt');return;}if(!mm||+mm[1]<1||+mm[1]>31||+mm[2]<1||+mm[2]>12){toast('Bitte so eingeben: 24.07.');return;}S.p.bday=(+mm[1])+'.'+(+mm[2])+'.';persist();toast('Gespeichert 🎂');});
+  return el('div',{class:'col g8'},el('span',{class:'kick',text:'Events'}),
+    el('div',{class:'card tight col g10'},
+      togRow('Events und Deko','Advent, Neujahr, Karneval, Valentinstag, Ostern, Sommer und Halloween mit Deko und Challenges.',evOn(),()=>{const on=evOn();S.p.events=!on;S.p.xmas=!on;persist();render();}),
+      nx?el('p',{class:'xs mu',text:'Nächstes Event: '+EV_NAME[nx.k]+' in '+nx.days+(nx.days===1?' Tag':' Tagen')}):null,
+      el('div',{class:'row g8',style:'align-items:center'},el('span',{class:'sm grow',text:'Dein Geburtstag'}),el('div',{class:'inp',style:'width:110px'},inp)),
+      bad.length?el('p',{class:'sm',text:'Deine Abzeichen: '+bad.join(' · ')}):el('p',{class:'xs mu',text:'Abzeichen bekommst du für geschaffte Event-Challenges.'})));
 }
 
 /* ===== Start ===== */
