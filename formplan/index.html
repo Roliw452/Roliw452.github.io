@@ -944,6 +944,41 @@ h1.t.up{text-transform:uppercase;letter-spacing:.02em;font-size:24px;font-weight
 [data-theme=creme] #app.t-today{--ac:#d98a12;--st:#d98a12}
 [data-theme=creme] #app.t-food{--ac:#1f9e6c;--st:#1f9e6c}
 
+/* ===== Weihnachtsdeko (Dezember) ===== */
+#app[class*="t-"] .pg.xm{position:relative;isolation:isolate;padding-top:calc(22px + env(safe-area-inset-top,0px))}
+.xlights{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 2px);height:30px;pointer-events:none;z-index:2}
+.xwire{position:absolute;inset:0;width:100%;height:30px;overflow:visible}
+.xwire path{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.2}
+[data-theme=creme] .xwire path{stroke:rgba(40,36,30,.35)}
+.xlights i{position:absolute;width:7px;height:10px;margin-left:-3.5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--bc);box-shadow:0 0 6px 1px var(--bc),0 0 14px 2px color-mix(in srgb,var(--bc) 45%,transparent);animation:xtw 2.6s ease-in-out infinite}
+.xlights i::before{content:"";position:absolute;left:1.5px;top:-3px;width:4px;height:3.5px;border-radius:1px;background:#6b6b6b}
+@keyframes xtw{0%,100%{opacity:1;filter:brightness(1.15)}45%{opacity:.45;filter:brightness(.7);box-shadow:0 0 2px 0 var(--bc)}}
+.xsnow{position:absolute;left:0;right:0;top:0;height:360px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.xsnow i{position:absolute;top:-8px;border-radius:50%;background:#fff;animation:xfall linear infinite}
+[data-theme=creme] .xsnow i{background:#9b9282}
+@keyframes xfall{0%{transform:translate3d(0,-10px,0)}25%{transform:translate3d(6px,85px,0)}50%{transform:translate3d(-4px,180px,0)}75%{transform:translate3d(5px,270px,0)}100%{transform:translate3d(0,370px,0)}}
+.pg.xm .brand i{position:relative;overflow:visible}
+.pg.xm .brand i::after{content:"";position:absolute;left:-6px;top:-12px;width:24px;height:19px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath d='M6 26 C10 12 20 3 31 5 C36 6 39 10 40 15 L35 17 C33 13 30 12 27 13 C22 15 20 21 19 26 Z' fill='%23e2333a'/%3E%3Cpath d='M27 13 C30 12 33 13 35 17 L40 15' fill='none' stroke='%23b51f27' stroke-width='1.5'/%3E%3Crect x='3' y='23' width='24' height='8' rx='4' fill='%23f6f1e8'/%3E%3Ccircle cx='39' cy='17' r='4.2' fill='%23f6f1e8'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-12deg);pointer-events:none}
+.xadv{position:relative;overflow:hidden;border-color:rgba(255,207,77,.35);background:linear-gradient(135deg,rgba(226,51,58,.16),rgba(31,140,80,.12) 70%),var(--s1)}
+.xadv.xclosed{display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:var(--tx);font:inherit}
+.xdoor{width:54px;height:58px;border-radius:12px;flex:none;display:grid;place-items:center;background:linear-gradient(160deg,#c62a33,#8f1b22);border:1.5px solid rgba(255,207,77,.75);box-shadow:inset 0 0 0 3px rgba(0,0,0,.12);position:relative}
+.xdoor::before,.xdoor::after{content:"";position:absolute;background:rgba(255,207,77,.85)}
+.xdoor::before{left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px}
+.xdoor::after{top:50%;left:0;right:0;height:3px;margin-top:-1.5px}
+.xdoor span{position:relative;z-index:1;font-size:22px;font-weight:800;color:#fff4d6;text-shadow:0 1px 3px rgba(0,0,0,.45);background:#a3212a;border-radius:8px;padding:0 6px}
+.xtask{font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
+.xok{display:flex;align-items:center;gap:6px;color:#ffcf4d;font-weight:650;font-size:14px}
+.xdots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.xdots i{height:7px;border-radius:2px;background:var(--s3)}
+.xdots i.op{background:rgba(255,207,77,.35)}
+.xdots i.ok{background:#ffcf4d}
+.xdots i.now{outline:1.5px solid #ffcf4d;outline-offset:1px}
+.xstat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xstat>div{display:flex;flex-direction:column;gap:2px}
+.xstat b{font-size:22px;font-weight:800}
+.xstat span{font-size:11.5px;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){.xlights i{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1194,11 +1229,11 @@ const S={
   view:'boot',step:0,tab:'today',fieldErr:'',err:'',bfErr:'',navy:null,
   p:{goal:'both',def:'def',sex:'',age:'',h:'',w:'',bf:'',bfSrc:'',level:'beginner',place:'gym',days:3,dayset:[0,2,4],mins:60,note:'',waist:'',neck:'',hip:'',
      act:'mixed',diet:'all',avoid:'',snd:'sanft',vol:'laut',vib:false,voice:false,ticks:false,sndVer:2,
-     kcalCustom:'',kcalFrom:'',protCustom:'',prep:true,warm:true,goalT:null,bfA:null,theme:'',themeV:2,media:'',intro:true,wmap:null,planStale:false,split:'auto'},
+     kcalCustom:'',kcalFrom:'',protCustom:'',prep:true,warm:true,goalT:null,bfA:null,theme:'',themeV:2,media:'',intro:true,wmap:null,planStale:false,split:'auto',xmas:true},
   plan:null,src:'ai',
   weights:[],hist:[],loads:{},log:{},pin:{},adj:0,adjAt:'',
   food:{recipes:null,src:'builtin',mine:[],ing:{},fav:[]},shop:{},eat:{},
-  coach:{msgs:[],busy:false},
+  coach:{msgs:[],busy:false},xm:{o:{},d:{}},
   ui:{selDay:-1,selD:-1,wd:-1,openDay:0,openWd:-1,openBatch:null,tgt:null,openEx:null,foodDay:-1,openMeal:null,measure:false,foodView:'plan',progView:'weight'},
   meter:null,ctrl:null,sess:null,sheet:null,busy:{}
 };
@@ -1225,7 +1260,7 @@ function snapData(s){
   return d&&d.plan?d:null;
 }
 function snapshot(){
-  return JSON.parse(JSON.stringify({v:3,p:S.p,plan:S.plan,src:S.src,weights:S.weights,hist:S.hist.slice(-200),loads:S.loads,log:S.log,pin:S.pin,tip:S.tip||null,diag:(S.diag||[]).slice(-25),adj:S.adj,adjAt:S.adjAt,food:S.food,shop:S.shop,eat:S.eat||{},ana:S.ana||null,coach:S.coach.msgs.slice(-16),ts:Date.now()}));
+  return JSON.parse(JSON.stringify({v:3,p:S.p,plan:S.plan,src:S.src,weights:S.weights,hist:S.hist.slice(-200),loads:S.loads,log:S.log,pin:S.pin,tip:S.tip||null,diag:(S.diag||[]).slice(-25),adj:S.adj,adjAt:S.adjAt,food:S.food,shop:S.shop,eat:S.eat||{},ana:S.ana||null,coach:S.coach.msgs.slice(-16),ts:Date.now(),xm:S.xm}));
 }
 let persistTimer=null;
 function persist(){
@@ -1267,6 +1302,7 @@ function applySaved(d){
   if(d.shop&&typeof d.shop==='object')S.shop=d.shop;
   S.eat={};if(d.eat&&typeof d.eat==='object')Object.keys(d.eat).forEach(k=>{const a=d.eat[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(a))S.eat[k]=a.filter(e=>e&&typeof e.n==='string'&&Array.isArray(e.h)&&e.h.length===4&&e.h.every(x=>isFinite(+x))).slice(0,80);});
   if(Array.isArray(d.coach))S.coach.msgs=d.coach.filter(m=>m&&m.t);
+  S.xm={o:{},d:{}};if(d.xm&&typeof d.xm==='object'){['o','d'].forEach(k=>{const v=d.xm[k];if(v&&typeof v==='object')Object.keys(v).forEach(n=>{if(+n>=1&&+n<=24)S.xm[k][+n]=1;});});}
   S.ana=d.ana&&d.ana.r&&typeof d.ana.r.fazit==='string'?{d:String(d.ana.d||''),k:typeof d.ana.k==='string'?d.ana.k:'',r:{fazit:d.ana.r.fazit.slice(0,240),punkte:Array.isArray(d.ana.r.punkte)?d.ana.r.punkte.filter(x=>typeof x==='string').slice(0,3):[],schritt:typeof d.ana.r.schritt==='string'?d.ana.r.schritt:''}}:null;
   if(S.p.wmap!=null&&!(Array.isArray(S.p.wmap)&&S.p.wmap.length===7))S.p.wmap=null;
   try{ensureBfAnchor();}catch(e){}
@@ -3819,7 +3855,7 @@ function viewMain(){
   if(inWorkout())return viewWorkout(S.ui.wd);
   const gear=el('button',{type:'button',class:'ibtn',onclick:()=>openSheet({type:'settings'}),'aria-label':'Einstellungen'},ico('gear',22));
   const an=S.pgAnim;S.pgAnim=null;
-  return el('div',{class:'col g16 pg tab-'+t+(an?' in-'+an:'')},header(gear),t==='today'?tabToday(c):t==='plan'?tabPlan(c):t==='food'?tabFood(c):t==='prog'?tabProg(c):tabCoach(c));
+  return xmDeco(el('div',{class:'col g16 pg tab-'+t+(an?' in-'+an:'')},header(gear),t==='today'?tabToday(c):t==='plan'?tabPlan(c):t==='food'?tabFood(c):t==='prog'?tabProg(c):tabCoach(c)));
 }
 const weekKey=iso=>{const wd=(new Date(iso+'T12:00:00').getDay()+6)%7;return dayNum(iso)-wd;};
 function strengthHist(){return S.hist.filter(h=>h.type!=='cardio');}
@@ -3874,7 +3910,7 @@ function tabToday(c){
   const dt=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   put(root,el('div',{class:'hello'},el('span',{class:'kick',text:dt}),el('h1',{class:'t',text:greet()})),
     window.__FP_APP&&window.__fpAI&&!window.__fpAI.key()?el('button',{type:'button',class:'aioff',onclick:()=>openSheet({type:'settings'})},el('span',{class:'aidot'}),el('span',{class:'grow',text:'KI ist aus. Schlüssel in den Einstellungen eintragen'}),ico('chev',14)):null,
-    heroMini(wk,ti,td),stat3(c),weekRow(wk,ti),tipLine(c),adviceCard(c));
+    heroMini(wk,ti,td),stat3(c),xmCard(),weekRow(wk,ti),tipLine(c),adviceCard(c));
   /* Jahreszeiten-Effekt: einmal pro Öffnen kurz über der Heute-Seite */
   if(!S._fx){S._fx=1;setTimeout(()=>{if(S.view==='main'&&S.tab==='today')try{showIntro();}catch(e){}},500);}
   return root;
@@ -4679,6 +4715,8 @@ SHEETS.settings=sh=>{
       el('hr',{class:'hr',style:'margin:0'}),
       togRow('Aufwärmsätze','Die App sagt dir, mit wie viel kg du aufwärmst.',p.warm!==false,()=>{p.warm=p.warm===false;persist();render();}),
       el('hr',{class:'hr',style:'margin:0'}),
+      xmSeason()?togRow('Weihnachtsdeko','Lichterkette, leiser Schnee und Adventskalender bis Silvester.',S.p.xmas!==false,()=>{S.p.xmas=S.p.xmas===false;persist();render();}):null,
+      xmSeason()?el('hr',{class:'hr',style:'margin:0'}):null,
       togRow('Jahreszeiten-Effekt','Kurz auf der Heute-Seite beim Öffnen: Schnee im Winter, Nebel im Oktober, Feiertage extra.',p.intro!==false,()=>{p.intro=p.intro===false;persist();render();}),
       el('button',{type:'button',class:'tbtn ac',style:'align-self:flex-start',onclick:()=>{closeSheet();goTab('today');setTimeout(()=>showIntro(true),400);}},'Effekt ansehen'),
       el('hr',{class:'hr',style:'margin:0'}),
@@ -6680,7 +6718,7 @@ function viewDone(day){
   });
   return el('div',{class:'col g16'},
     el('div',{class:'top'},el('span'),el('span')),
-    el('div',{class:'col g12',style:'align-items:flex-start'},el('div',{class:'doneic'},ico('check',30)),el('h1',{class:'t',text:'Geschafft 🎉'}),el('p',{class:'sub',text:day.titel})),
+    el('div',{class:'col g12',style:'align-items:flex-start'},el('div',{class:'doneic'},ico('check',30)),el('h1',{class:'t',text:xmOn()?'Geschafft 🎄':'Geschafft 🎉'}),el('p',{class:'sub',text:day.titel})),
     (()=>{const lw=s.seq.filter(x=>!x.wu).pop(),le=lw?day.uebungen[lw.ei]:null;return le?feelRow(le):null;})(),
     el('div',{class:'card col g12'},el('span',{class:'kick',text:'⏱️ Trainingszeit'}),el('div',{class:'big num'},mmss(dur),el('small',{text:'Min'})),
       el('div',{class:'stats',style:'grid-template-columns:1fr 1fr'},el('div',{class:'stat'},el('b',{text:String(day.uebungen.length)}),el('span',{text:'Übungen'})),el('div',{class:'stat'},el('b',{text:String(s.nDone)}),el('span',{text:'Sätze'})))),
@@ -6762,6 +6800,103 @@ function showIntro(force,dt){
   const close=()=>{if(!alive||ov.classList.contains('out'))return;ov.classList.add('out');setTimeout(()=>{alive=false;cancelAnimationFrame(raf);ov.remove();},1100);};
   setTimeout(close,4200);
   window.addEventListener('resize',size,{once:true});
+}
+
+/* ===== Weihnachtsdeko: 1. bis 31. Dezember, Neujahr nur Lichter =====
+   Lichterkette oben, leiser Schnee hinter dem Inhalt, Mütze auf dem Logo, Adventskalender mit Mini-Challenges. */
+const XM_TASKS=[
+  '20 Kniebeugen direkt nach dem Aufstehen',
+  'Trink heute 2 Liter Wasser',
+  '10 Minuten Spaziergang nach dem Essen',
+  '3 × 30 Sekunden Unterarmstütz',
+  'Schaff heute 8.000 Schritte',
+  'Nikolaus: Gemüse zu jeder Hauptmahlzeit',
+  '15 Liegestütze, gern auch auf den Knien',
+  'Plane heute 7,5 Stunden Schlaf ein',
+  'Erreiche heute dein Eiweißziel',
+  '5 Minuten Dehnen am Abend',
+  '30 Ausfallschritte, über den Tag verteilt',
+  'Nimm heute überall die Treppe',
+  'Ein Training ohne Handy zwischen den Sätzen',
+  'Wiege dich morgens und trag es ein',
+  '3 × 20 Hampelmänner',
+  'Ersetze eine Süßigkeit durch Obst',
+  '10 Minuten Mobility für Hüfte und Schultern',
+  'Trag heute alles ein, was du isst',
+  '2 × 45 Sekunden Wandsitzen',
+  '20 Minuten an die frische Luft',
+  'Leg deine Trainingstage für die Feiertage fest',
+  '50 Kniebeugen, über den Tag verteilt',
+  '3 × 10 Superman für den Rücken',
+  'Heiligabend: genießen und ein Spaziergang mit der Familie'
+];
+function xmDate(){return window.__xmDate?new Date(window.__xmDate):new Date();}
+function xmSeason(){const d=xmDate(),m=d.getMonth()+1;return m===12||(m===1&&d.getDate()===1);}
+function xmOn(){return xmSeason()&&S.p.xmas!==false;}
+const xmPhase=(dur,off)=>'-'+(((Date.now()/1000)+off)%dur).toFixed(2)+'s';
+/* Lichterkette: drei Bögen über die volle Breite, Birnchen funkeln nacheinander */
+function xmLights(){
+  const n=13,sw=3,cols=['#ff5a5a','#ffcf4d','#3ddc84','#5ea8ff'];
+  const yAt=x=>3+11*Math.sin(Math.PI*((x*sw)%1));
+  let d='';for(let i=0;i<=90;i++){const x=i/90;d+=(i?'L':'M')+(x*100).toFixed(2)+' '+yAt(x).toFixed(2)+' ';}
+  const wire=sv('svg',{class:'xwire',viewBox:'0 0 100 30',preserveAspectRatio:'none','aria-hidden':'true'},sv('path',{d,'vector-effect':'non-scaling-stroke'}));
+  const box=el('div',{class:'xlights','aria-hidden':'true'},wire);
+  for(let i=0;i<n;i++){
+    const x=(i+0.5)/n,c=cols[i%4];
+    const b=el('i',{style:'left:'+(x*100).toFixed(2)+'%;top:'+(yAt(x)+1).toFixed(1)+'px;--bc:'+c+';animation-delay:'+xmPhase(2.6,i*0.7)});
+    box.appendChild(b);
+  }
+  return box;
+}
+/* Schnee hinter dem Inhalt, gleichmäßig weiterlaufend auch nach dem Neuzeichnen */
+function xmSnow(){
+  const box=el('div',{class:'xsnow','aria-hidden':'true'});
+  for(let i=0;i<18;i++){
+    const r=((i*37)%17)/17,dur=8+((i*53)%7),sz=2+((i*29)%4)*0.8;
+    box.appendChild(el('i',{style:'left:'+(((i*61)%100)+r*2).toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px;opacity:'+(0.35+r*0.5).toFixed(2)+';animation-duration:'+dur+'s;animation-delay:'+xmPhase(dur,i*1.9)}));
+  }
+  return box;
+}
+/* Adventskalender und Jahresendspurt auf der Heute-Seite */
+function xmCard(){
+  if(!xmOn())return null;
+  const d=xmDate(),m=d.getMonth()+1,day=d.getDate();
+  S.xm=S.xm||{o:{},d:{}};
+  const X=S.xm,re=()=>{persist();S.keepScroll=true;render();};
+  const doneN=Object.keys(X.d).length;
+  const dots=el('div',{class:'xdots','aria-label':doneN+' von 24 Türchen geschafft'},XM_TASKS.map((_,i)=>el('i',{class:(X.d[i+1]?'ok':X.o[i+1]?'op':'')+(m===12&&i+1===day?' now':'')})));
+  if(m===12&&day<=24){
+    const open=!!X.o[day],done=!!X.d[day];
+    if(!open)return el('button',{type:'button',class:'card xadv xclosed',onclick:()=>{X.o[day]=1;re();}},
+      el('div',{class:'xdoor'},el('span',{text:String(day)})),
+      el('div',{class:'grow col g4'},el('span',{class:'kick',text:'🎄 Adventskalender'}),el('b',{text:'Türchen '+day+' öffnen'}),el('span',{class:'xs mu',text:'Deine Mini-Challenge für heute'})),
+      ico('chev',16));
+    return el('div',{class:'card xadv col g10'},
+      el('div',{class:'row sp'},el('span',{class:'kick',text:'🎄 Türchen '+day}),el('span',{class:'xs mu',text:doneN+' von 24 geschafft'})),
+      el('b',{class:'xtask',text:XM_TASKS[day-1]}),
+      done?el('div',{class:'xok'},ico('check',15),'Geschafft, stark!'):btn('Erledigt','sm',()=>{X.d[day]=1;re();toast('Türchen '+day+' geschafft 🎄');}),
+      dots);
+  }
+  const nextY=d.getFullYear()+(m===12?1:0);
+  const left=m===12?Math.ceil((new Date(nextY,0,1)-new Date(d.getFullYear(),11,day))/864e5):0;
+  const decT=S.hist.filter(h=>h.type!=='cardio'&&String(h.d).slice(0,7)===d.getFullYear()+'-12').length;
+  const yT=S.hist.filter(h=>h.type!=='cardio'&&String(h.d).slice(0,4)===String(m===12?d.getFullYear():d.getFullYear()-1)).length;
+  const title=m===1?'Frohes neues Jahr '+d.getFullYear()+' 🎆':day===31?'Guten Rutsch nach '+nextY+' 🎆':day<=26?'Frohe Weihnachten 🎄':'Noch '+left+(left===1?' Tag':' Tage')+' bis '+nextY;
+  return el('div',{class:'card xadv col g10'},
+    el('span',{class:'kick',text:m===1?'✨ Neues Jahr':'✨ Jahresendspurt'}),
+    el('b',{class:'xtask',text:title}),
+    el('div',{class:'xstat'},
+      el('div',{},el('b',{class:'num',text:String(m===1?yT:decT)}),el('span',{text:m===1?'Einheiten im letzten Jahr':'Einheiten im Dezember'})),
+      el('div',{},el('b',{class:'num',text:doneN+'/24'}),el('span',{text:'Türchen geschafft'}))),
+    m===12?dots:null);
+}
+/* Deko-Elemente für den Kopf einer Seite */
+function xmDeco(root){
+  if(!xmOn())return root;
+  root.classList.add('xm');
+  if(!REDUCE)root.insertBefore(xmSnow(),root.firstChild);
+  root.insertBefore(xmLights(),root.firstChild);
+  return root;
 }
 
 /* ===== Start ===== */
