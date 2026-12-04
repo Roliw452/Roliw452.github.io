@@ -1,7 +1,7 @@
 /* Formplan Service Worker */
-const CACHE='formplan-1e5249a4f3';
+const CACHE='formplan-75fd652460';
 const FILES=["./", "index.html", "manifest.webmanifest", "fotos.js", "icon-192.png", "icon-512.png"];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.indexOf('formplan-')===0&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
@@ -14,5 +14,5 @@ self.addEventListener('fetch',e=>{
   }
   if(u.origin!==location.origin)return;
   /* Eigene Dateien: sofort aus dem Speicher, Netz nur als Reserve */
-  e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>hit||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp));}return res;}).catch(()=>caches.match('index.html'))));
+  e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>hit||fetch(r.mode==='navigate'?new Request(r.url,{cache:'no-cache'}):r).then(res=>{if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp));}return res;}).catch(()=>caches.match('index.html'))));
 });

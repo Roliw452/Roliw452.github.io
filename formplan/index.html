@@ -1059,6 +1059,15 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       setInterval(check,20*60*1000);
     }).catch(()=>{});
   });
+  /* Von Hand: neue Version holen und neu laden */
+  window.__fpCheckUpdate=async()=>{
+    try{
+      const r=await navigator.serviceWorker.getRegistration();
+      if(r){await r.update();}
+      const kill=await caches.keys();await Promise.all(kill.filter(k=>k.indexOf('formplan-')===0).map(k=>caches.delete(k)));
+    }catch(e){}
+    location.reload();
+  };
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(!had||document.getElementById('fp-upd'))return;
     const b=document.createElement('div');b.id='fp-upd';b.setAttribute('role','status');
@@ -4682,6 +4691,7 @@ SHEETS.settings=sh=>{
       el('button',{type:'button',class:'btn ghost',onclick:openProfile},'Meine Daten und Ziel ändern'),
       backupBox(),
       el('p',{class:'xs mu',style:'text-align:center',text:'Formplan '+APP_VER+(window.__FP_APP?' · eigene App':' · in Claude')}),
+      window.__FP_APP&&window.__fpCheckUpdate?el('button',{type:'button',class:'tbtn',style:'align-self:center',onclick:()=>window.__fpCheckUpdate()},'Nach Update suchen'):null,
       S.ui.confirmReset?btn('Wirklich alles löschen?','line',()=>{S.ui.confirmReset=false;resetAll();},{style:'color:var(--bad)'}):btn('Alles zurücksetzen','line',()=>{S.ui.confirmReset=true;render();})));
   return {title:'Einstellungen',body,onClose:()=>{S.ui.confirmReset=false;persist();closeSheet();}};
 };
