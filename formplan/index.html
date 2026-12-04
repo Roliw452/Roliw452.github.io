@@ -31,6 +31,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f);font-size:14.5px;line-height:1.45;-webkit-text-size-adjust:100%;font-feature-settings:"cv11","ss01"}
 body{min-height:100%}
+/* Nichts darf seitlich über den Rand ragen: sonst zoomt Android die Seite heraus und die Leiste unten rutscht aus dem Bild */
+html{overflow-x:hidden}body{overflow-x:clip}
 #app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 32px}
 #app.hasbar{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 #app.hasfix{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
@@ -1314,7 +1316,7 @@ function fmtDate(iso){return new Date(iso+'T12:00:00').toLocaleDateString('de-DE
 
 /* ===== Zustand ===== */
 /* Fehlerprotokoll im eigenen Speicher: hilft, Probleme auf dem Handy zu finden (keine persönlichen Inhalte) */
-const APP_VER='v18';
+const APP_VER='v19';
 function diag(k,m){try{S.diag=(S.diag||[]).concat({t:new Date().toISOString().slice(5,19),v:APP_VER,k,m:String(m).slice(0,220)}).slice(-25);persist();}catch(e){}}
 try{window.addEventListener('error',e=>diag('err',(e.message||'')+' '+(e.filename||'').slice(-30)+':'+(e.lineno||'')));
   window.addEventListener('unhandledrejection',e=>{const r=e.reason;diag('rej',r&&r.stack?r.stack.slice(0,200):String(r));});}catch(e){}

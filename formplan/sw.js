@@ -1,5 +1,5 @@
 /* Formplan Service Worker */
-const CACHE='formplan-b234466d4e';
+const CACHE='formplan-d6568e83f0';
 const FILES=["./", "index.html", "manifest.webmanifest", "fotos.js", "icon-192.png", "icon-512.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 /* Alte Formplan-Speicher löschen und Formplan-Kopien aus fremden Speichern (z. B. vom Spiel auf derselben Seite) entfernen */
