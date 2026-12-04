@@ -959,7 +959,7 @@ function blobB64(b){
 function apiErr(status,body){
   let msg='',type='';
   try{const j=JSON.parse(body);type=j&&j.error&&j.error.type||'';msg=j&&j.error&&j.error.message||'';}catch(e){}
-  if(status===401||type==='authentication_error')return {code:'auth',message:'Der KI-Schlüssel stimmt nicht. Prüfe ihn in den Einstellungen.'};
+  if(status===401||type==='authentication_error')return {code:'auth',message:'Der KI-Schlüssel stimmt nicht. Kopiere ihn nochmal vollständig.'};
   if(status===403||type==='permission_error')return {code:'auth',message:'Dieser KI-Schlüssel darf das nicht. Erstelle in der Anthropic-Konsole einen neuen Schlüssel.'};
   if(status===429||status===529||type==='rate_limit_error'||type==='overloaded_error')return {code:'rate_limited',message:'Die KI ist gerade ausgelastet. Warte kurz und versuche es noch einmal.'};
   if(/credit|balance|billing/i.test(msg))return {code:'billing',message:'Auf deinem Anthropic-Konto ist kein Guthaben. Lade unter console.anthropic.com Guthaben auf.'};
@@ -3106,7 +3106,7 @@ async function generatePlan(opts){
     afterPlan();
   }catch(e){
     if(ctrl.signal.aborted){S.view=keep&&S.plan?'main':'onboard';render();return;}
-    S.err=aiMsg(e);S.view='error';render();
+    S.err=aiMsg(e);S.errCode=e&&e.code||'';S.view='error';render();
   }finally{S.ctrl=null;}
 }
 function useFallback(){
@@ -3435,6 +3435,14 @@ function viewOnboard(){
         opt('Nur Ausdauer','Kondition und Herz-Kreislauf verbessern',p.goal==='endurance',()=>{p.goal='endurance';render();})));
     if(p.goal!=='endurance')put(root,el('div',{class:'col g8'},el('span',{class:'lbl',text:'Wie definiert möchtest du aussehen?'}),
       seg([{v:'light',t:'Leicht'},{v:'def',t:'Definiert'},{v:'very',t:'Sehr definiert'}],p.def,v=>{p.def=v;render();})));
+    if(window.__FP_APP&&window.__fpAI){
+      const ob=S.ui.obx||'';
+      put(root,el('div',{class:'row g8 wrap'},
+        el('button',{type:'button',class:'tbtn ac','aria-expanded':String(ob==='bk'),onclick:()=>{S.ui.obx=ob==='bk'?'':'bk';render();}},'Ich habe eine Sicherung'),
+        el('button',{type:'button',class:'tbtn'+(window.__fpAI.key()?'':' ac'),'aria-expanded':String(ob==='key'),onclick:()=>{S.ui.obx=ob==='key'?'':'key';render();}},window.__fpAI.key()?'KI ist an ✓':'KI-Schlüssel eintragen')));
+      if(ob==='bk')put(root,backupBox());
+      if(ob==='key'&&!window.__fpAI.key())put(root,keyInline('Speichern',()=>{S.ui.obx='';toast('KI ist an');render();}));
+    }
   }else if(S.step===1){
     if(+S.p.bf>0)S.ui.ownBf=true;
     put(root,el('div',{class:'col g8 hero'},el('h1',{class:'t',text:'🙋 Über dich'}),el('p',{class:'sub',text:'Damit rechnet die App deinen Kalorienbedarf aus.'})),
@@ -3538,8 +3546,9 @@ function viewLoading(){
     btn('Abbrechen','ghost',()=>{if(S.ctrl)S.ctrl.abort();},{style:'margin-top:12px'})));
 }
 function viewError(){
-  return el('div',{class:'col g16'},header(),el('div',{class:'col g12',style:'padding-top:24px'},el('h1',{class:'t',text:'Das hat nicht geklappt'}),el('p',{class:'sub',role:'alert',text:S.err}),
-    btn('Noch einmal versuchen','',()=>generatePlan()),
+  const needKey=window.__FP_APP&&window.__fpAI&&(!window.__fpAI.key()||S.errCode==='auth');
+  return el('div',{class:'col g16'},header(),el('div',{class:'col g12',style:'padding-top:24px'},el('h1',{class:'t',text:needKey?'Noch kein KI-Schlüssel':'Das hat nicht geklappt'}),el('p',{class:'sub',role:'alert',text:needKey?'Trag deinen Schlüssel ein, dann erstellt die KI deinen Plan. Ohne Schlüssel bekommst du den Standardplan.':S.err}),
+    needKey?keyInline('Speichern und Plan erstellen',()=>{S.errCode='';generatePlan();}):btn('Noch einmal versuchen','',()=>generatePlan()),
     btn('Standardplan nutzen','ghost',useFallback),
     btn('Zurück','line',()=>{S.view=S.plan?'main':'onboard';S.step=S.plan?0:3;render();top();})));
 }
@@ -4410,7 +4419,8 @@ function readBackup(txt){
   return d;
 }
 function takeBackup(d){
-  applySaved(d);S.ui.bkPending=null;S.ui.bkNote='';S.ui.bkPaste=false;
+  applySaved(d);S.ui.bkPending=null;S.ui.bkNote='';S.ui.bkPaste=false;S.ui.obx='';
+  if(S.plan)S.view='main';
   persist();toast('Sicherung übernommen');closeSheet();goTab('today');
 }
 function backupBox(){
@@ -4441,6 +4451,25 @@ function backupBox(){
 }
 
 /* ===== Eigene App: KI-Schlüssel ===== */
+function keyInline(label,onOk){
+  const A=window.__fpAI,u=S.ui;
+  const inp=el('input',{type:'password',id:'ai-key2',autocomplete:'off',spellcheck:'false',placeholder:'sk-ant-…','aria-label':'Anthropic-API-Schlüssel'});
+  inp.value=u.kiV||'';inp.addEventListener('input',()=>{u.kiV=inp.value;});
+  const go=async()=>{
+    const v=inp.value.trim();
+    if(!/^sk-ant-/.test(v)){u.kiSt='Füge den ganzen Schlüssel ein. Er beginnt mit „sk-ant-“.';S.keepScroll=true;render();return;}
+    A.setKey(v);u.kiSt='Teste …';S.keepScroll=true;render();
+    try{await A.test();u.kiSt='';u.kiV='';onOk();}catch(e){u.kiSt=aiMsg(e);if(e&&e.code==='auth')A.setKey('');S.keepScroll=true;render();}
+  };
+  return el('div',{class:'card tight col g10'},
+    el('b',{text:'KI-Schlüssel eintragen'}),
+    el('p',{class:'xs mu',text:'So bekommst du ihn: console.anthropic.com öffnen, anmelden, unter Billing Guthaben aufladen, unter API Keys auf „Create Key“ tippen und den Schlüssel kopieren.'}),
+    el('a',{class:'tbtn ac',href:'https://console.anthropic.com/',target:'_blank',rel:'noopener',style:'align-self:flex-start'},'Anthropic-Konsole öffnen ↗'),
+    el('div',{class:'inp'},inp),
+    u.kiSt?el('p',{class:'xs mu',role:'status',text:u.kiSt}):null,
+    btn(label,'',go));
+}
+
 function aiKeyBox(){
   const A=window.__fpAI,u=S.ui,has=!!A.key();
   const inp=el('input',{type:'password',id:'ai-key',autocomplete:'off',spellcheck:'false',placeholder:has?'Schlüssel ist gespeichert':'sk-ant-…','aria-label':'Anthropic-API-Schlüssel'});
