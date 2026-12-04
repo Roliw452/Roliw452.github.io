@@ -1,5 +1,5 @@
 /* Formplan Service Worker */
-const CACHE='formplan-aa1b3b6df3';
+const CACHE='formplan-b234466d4e';
 const FILES=["./", "index.html", "manifest.webmanifest", "fotos.js", "icon-192.png", "icon-512.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 /* Alte Formplan-Speicher löschen und Formplan-Kopien aus fremden Speichern (z. B. vom Spiel auf derselben Seite) entfernen */
@@ -9,6 +9,8 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
   if(k.indexOf('formplan-')===0)return caches.delete(k);
   return caches.open(k).then(c=>c.keys().then(rs=>Promise.all(rs.filter(q=>new URL(q.url).pathname.indexOf(SCOPE)===0).map(q=>c.delete(q)))));
 }))).then(()=>self.clients.claim()));});
+/* Tipp auf die Pausen-Mitteilung: zurück in die App */
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if(c.url.indexOf(self.registration.scope)===0&&'focus' in c)return c.focus();}return self.clients.openWindow('./');}));});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
